@@ -1,6 +1,7 @@
 ---
 import { ViewTransitions } from 'astro:transitions';
 import RecipeChoice from '../components/RecipeChoice.astro';
+import TimerDock from '../components/TimerDock.astro';
 import { titleTransitionName } from '../utils/recipes';
 
 const { frontmatter } = Astro.props;
@@ -62,6 +63,29 @@ const defaultServings = frontmatter.servings || 2;
       /* Navigation */
       header nav {
         margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .fs-btn {
+        display: inline-flex;
+        align-items: center;
+        background: transparent;
+        border: 1px solid var(--border-hairline);
+        padding: 0.28rem 0.65rem;
+        font-family: var(--font-sans);
+        font-size: 0.8125rem;
+        font-weight: 450;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+
+      .fs-btn:hover,
+      .fs-btn[aria-pressed="true"] {
+        border-color: var(--accent);
+        color: var(--accent);
       }
 
       .back-link {
@@ -399,6 +423,7 @@ const defaultServings = frontmatter.servings || 2;
     <header>
       <nav>
         <a href={import.meta.env.BASE_URL} class="back-link">← Recipes</a>
+        <button type="button" class="fs-btn" id="fs-toggle" aria-pressed="false">Fullscreen</button>
       </nav>
       <h1 transition:name={titleTransitionName(frontmatter.title)}>{frontmatter.title}</h1>
       
@@ -657,6 +682,36 @@ const defaultServings = frontmatter.servings || 2;
         void acquireWakeLock();
       }
 
+      function initFullscreen() {
+        const fsToggle = document.getElementById('fs-toggle') as HTMLButtonElement | null;
+        if (!fsToggle) return;
+        if (!document.documentElement.requestFullscreen) {
+          fsToggle.hidden = true;
+          return;
+        }
+        const syncFs = () => {
+          const isFs = Boolean(document.fullscreenElement);
+          fsToggle.setAttribute('aria-pressed', String(isFs));
+          fsToggle.textContent = isFs ? 'Exit fullscreen' : 'Fullscreen';
+        };
+        syncFs();
+        if (!fsToggle.dataset.bound) {
+          fsToggle.dataset.bound = 'true';
+          fsToggle.addEventListener('click', async () => {
+            try {
+              if (document.fullscreenElement) {
+                await document.exitFullscreen();
+              } else {
+                await document.documentElement.requestFullscreen();
+              }
+            } catch {
+              // Ignore if blocked
+            }
+          });
+          document.addEventListener('fullscreenchange', syncFs);
+        }
+      }
+
       function onPageLoad() {
         if (isRecipePage()) {
           try {
@@ -666,6 +721,7 @@ const defaultServings = frontmatter.servings || 2;
         initServingsScaler();
         initWakeLock();
         initRecipeEscape();
+        initFullscreen();
       }
 
       document.addEventListener('astro:page-load', onPageLoad);
@@ -677,5 +733,6 @@ const defaultServings = frontmatter.servings || 2;
       if (document.readyState !== 'loading') onPageLoad();
       else document.addEventListener('DOMContentLoaded', onPageLoad);
     </script>
+    <TimerDock />
   </body>
 </html>

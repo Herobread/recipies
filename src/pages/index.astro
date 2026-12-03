@@ -1,6 +1,7 @@
 ---
 import { ViewTransitions } from 'astro:transitions';
 import '../styles/index.css';
+import TimerDock from '../components/TimerDock.astro';
 import { extractSearchText, parsePrepMinutes, titleTransitionName } from '../utils/recipes';
 
 interface RecipeFrontmatter {
@@ -77,6 +78,8 @@ const sortedRecipes = [...recipes].sort((a, b) =>
         )}
       </main>
     </div>
+
+    <TimerDock />
 
     <script>
       import '../scripts/recipe-index';

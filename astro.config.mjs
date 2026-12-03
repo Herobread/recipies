@@ -8,4 +8,9 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: "load",
   },
+  vite: {
+    server: {
+      allowedHosts: [".ngrok-free.dev", ".ngrok-free.app", ".trycloudflare.com"],
+    },
+  },
 });

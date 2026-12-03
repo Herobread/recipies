@@ -1,0 +1,933 @@
+---
+// Persistent kitchen timer dock shared across index and recipe pages
+---
+<aside
+  class="timer-dock"
+  id="timer-dock"
+  transition:persist="kitchen-timer-dock"
+  aria-label="Active timers"
+  aria-hidden="true"
+>
+  <div class="timer-dock-inner">
+    <div id="timer-list"></div>
+  </div>
+</aside>
+
+<style is:global>
+  [data-timer],
+  .timer-link {
+    font-family: inherit;
+    font-size: inherit;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    background: transparent;
+    border: none;
+    border-bottom: 1px dotted var(--accent);
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.15s ease, border-bottom-style 0.15s ease;
+  }
+
+  [data-timer]:hover,
+  .timer-link:hover {
+    color: var(--accent);
+    border-bottom-style: solid;
+  }
+
+  [data-timer].is-active,
+  .timer-link.is-active {
+    color: var(--accent);
+    border-bottom-style: solid;
+    font-weight: 500;
+  }
+
+  .timer-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 660px;
+    background: rgba(250, 250, 248, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid transparent;
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease,
+      border-color 0.2s ease;
+    z-index: 50;
+  }
+
+  .timer-dock.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+    border-top-color: var(--border-hairline);
+  }
+
+  .timer-dock-inner {
+    overflow: hidden;
+    padding: 0 1.25rem;
+    transition: padding 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .timer-dock.is-open .timer-dock-inner {
+    padding: 0.75rem 1.25rem calc(0.85rem + env(safe-area-inset-bottom));
+  }
+
+  @keyframes timer-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .timer-row {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.55rem 0 0.65rem;
+    animation: timer-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .timer-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--border-hairline);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .timer-progress-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(1);
+    transition: transform 0.3s linear;
+  }
+
+  .timer-top {
+    display: grid;
+    grid-template-columns: auto 5.1rem 1fr auto;
+    column-gap: 0.75rem;
+    row-gap: 0.1rem;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  .timer-icon-btn {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    background: transparent;
+    border: 1px solid var(--border-hairline);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .timer-icon-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .timer-row.is-done .timer-icon-btn {
+    opacity: 0.3;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .timer-readout {
+    grid-column: 2;
+    grid-row: 1;
+    display: inline-flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    font-family: var(--font-serif);
+    font-size: 1.85rem;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--text-primary);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid transparent;
+    cursor: pointer;
+    padding: 0;
+    width: 100%;
+  }
+
+  .t-digit {
+    display: inline-block;
+    width: 0.62em;
+    text-align: center;
+  }
+
+  .t-colon {
+    display: inline-block;
+    width: 0.28em;
+    text-align: center;
+  }
+
+  .timer-readout:hover {
+    border-bottom-color: var(--border-hairline);
+  }
+
+  .timer-row.is-paused .timer-readout {
+    color: var(--text-muted);
+  }
+
+  .timer-row.is-done .timer-readout {
+    color: var(--accent);
+  }
+
+  .timer-dock.blink-dim .timer-row.is-done .timer-readout {
+    opacity: 0.22;
+  }
+
+  .timer-edit-wrap {
+    grid-column: 2;
+    grid-row: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.2rem;
+  }
+
+  .timer-edit-num {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-variant-numeric: tabular-nums;
+    width: 2.35rem;
+    text-align: center;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--accent);
+    color: var(--text-primary);
+    outline: none;
+  }
+
+  .timer-edit-sep {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    color: var(--text-muted);
+  }
+
+  .timer-label {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .timer-row.is-done .timer-label {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .timer-sub {
+    grid-column: 2 / 5;
+    grid-row: 2;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+
+  .timer-row.is-done .timer-sub {
+    color: var(--accent);
+  }
+
+  .timer-top .dismiss {
+    grid-column: 4;
+    grid-row: 1;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--border-hairline);
+    color: var(--text-muted);
+  }
+
+  .timer-top .dismiss:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
+
+  .timer-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding-left: calc(28px + 0.75rem);
+  }
+
+  .t-btn {
+    background: transparent;
+    border: 1px solid var(--border-hairline);
+    padding: 0.25rem 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 450;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .t-btn:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
+
+  .t-btn.accent {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .t-btn.accent:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  @media (orientation: landscape) and (max-height: 540px) {
+    body.has-dock {
+      max-width: none;
+      margin: 0;
+      padding-left: calc(1.25rem + env(safe-area-inset-left));
+      padding-right: calc(300px + env(safe-area-inset-right) + 1.5rem);
+    }
+
+    .timer-dock {
+      left: auto;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: calc(300px + env(safe-area-inset-right));
+      max-width: none;
+      border-top: none;
+      border-left: 1px solid var(--border-hairline);
+      display: block;
+      grid-template-rows: none;
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      overflow-y: auto;
+    }
+
+    .timer-dock.is-open {
+      transform: translateX(0);
+    }
+
+    .timer-dock-inner,
+    .timer-dock.is-open .timer-dock-inner {
+      padding: 1.25rem calc(1.1rem + env(safe-area-inset-right)) 1.25rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .timer-row {
+      gap: 0.55rem;
+      padding: 0.65rem 0;
+    }
+
+    .timer-controls {
+      width: 100%;
+      padding-left: 0;
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .timer-controls .t-btn {
+      flex: 1;
+      padding: 0.38rem 0.45rem;
+      text-align: center;
+    }
+
+    .timer-dock.is-single .timer-dock-inner {
+      position: relative;
+      min-height: 100%;
+      justify-content: center;
+    }
+
+    .timer-dock.is-single .timer-row {
+      position: static;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      column-gap: 0.5rem;
+      row-gap: 0.35rem;
+      padding: 0.5rem 0;
+    }
+
+    .timer-dock.is-single .timer-progress {
+      position: static;
+      grid-column: 1 / 4;
+      grid-row: 5;
+      margin-top: 0.65rem;
+    }
+
+    .timer-dock.is-single .timer-top,
+    .timer-dock.is-single .timer-controls {
+      display: contents;
+    }
+
+    .timer-dock.is-single .dismiss {
+      position: absolute;
+      top: 1.1rem;
+      right: calc(1.1rem + env(safe-area-inset-right));
+    }
+
+    .timer-dock.is-single .timer-readout,
+    .timer-dock.is-single .timer-edit-wrap {
+      grid-column: 1 / 4;
+      grid-row: 1;
+      justify-content: center;
+      font-size: 3.1rem;
+      padding-top: 0.35rem;
+    }
+
+    .timer-dock.is-single .timer-label {
+      grid-column: 1 / 4;
+      grid-row: 2;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-top: 0.15rem;
+    }
+
+    .timer-dock.is-single .timer-sub {
+      grid-column: 1 / 4;
+      grid-row: 3;
+      text-align: center;
+      font-size: 0.78rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .timer-dock.is-single .reset-btn {
+      grid-column: 1;
+      grid-row: 4;
+    }
+
+    .timer-dock.is-single .pause-btn {
+      grid-column: 2;
+      grid-row: 4;
+      width: 100%;
+      height: auto;
+    }
+
+    .timer-dock.is-single .plus-btn {
+      grid-column: 3;
+      grid-row: 4;
+    }
+
+    .timer-dock.is-single .t-btn,
+    .timer-dock.is-single .pause-btn {
+      padding: 0.5rem 0.45rem;
+      font-size: 0.8125rem;
+      text-align: center;
+    }
+  }
+</style>
+
+<script>
+  interface TimerItem {
+    id: string;
+    label: string;
+    cue?: string;
+    initialSeconds: number;
+    remainingSeconds: number;
+    endTime: number | null;
+    running: boolean;
+    done: boolean;
+  }
+
+  const STORAGE_KEY = 'kitchen_timers_v1';
+  const PAUSE_SVG = `<svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="2.5" height="10"/><rect x="6.5" y="1" width="2.5" height="10"/></svg>`;
+  const PLAY_SVG = `<svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><polygon points="2,1 9.5,6 2,11"/></svg>`;
+  const CLOSE_SVG = `<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg>`;
+
+  const w = window as Window & { __kitchenTimerInit?: boolean };
+  if (!w.__kitchenTimerInit) {
+    w.__kitchenTimerInit = true;
+
+    const dock = document.getElementById('timer-dock')!;
+    const dockInner = dock.querySelector<HTMLDivElement>('.timer-dock-inner')!;
+    const timerList = document.getElementById('timer-list')!;
+    const timers: TimerItem[] = [];
+    let tickId: number | null = null;
+    let blinkId: number | null = null;
+    const landscapeQuery = window.matchMedia('(orientation: landscape) and (max-height: 540px)');
+
+    function saveTimers() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(timers));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function formatFinishTime(endMs: number): string {
+      const d = new Date(endMs);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function formatClock(sec: number): string {
+      const s = Math.max(0, Math.round(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function renderClockDigits(el: HTMLElement, sec: number) {
+      const text = formatClock(sec);
+      if (el.dataset.clockText === text) return;
+      el.dataset.clockText = text;
+      el.innerHTML = '';
+      for (const ch of text) {
+        const span = document.createElement('span');
+        span.className = ch === ':' ? 't-colon' : 't-digit';
+        span.textContent = ch;
+        el.appendChild(span);
+      }
+    }
+
+    function playChime() {
+      try {
+        const ctx = new AudioContext();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.6);
+        });
+      } catch {
+        // Ignore if audio is blocked
+      }
+    }
+
+    function alignedEndTime(seconds: number): number {
+      return Math.round(Date.now() / 1000) * 1000 + seconds * 1000;
+    }
+
+    function ensureBlinking() {
+      const anyDone = timers.some((t) => t.done);
+      if (!anyDone) {
+        if (blinkId !== null) {
+          clearTimeout(blinkId);
+          blinkId = null;
+        }
+        dock.classList.remove('blink-dim');
+        return;
+      }
+      if (blinkId !== null) return;
+
+      const step = () => {
+        if (!timers.some((t) => t.done)) {
+          blinkId = null;
+          dock.classList.remove('blink-dim');
+          return;
+        }
+        const ms = Date.now() % 1000;
+        dock.classList.toggle('blink-dim', ms >= 500);
+        const nextHalf = 500 - (Date.now() % 500) + 10;
+        blinkId = window.setTimeout(step, nextHalf);
+      };
+      step();
+    }
+
+    function tickOnce() {
+      const now = Date.now();
+      let anyRunning = false;
+      timers.forEach((t) => {
+        if (!t.running || t.done || !t.endTime) return;
+        anyRunning = true;
+        t.remainingSeconds = Math.max(0, Math.round((t.endTime - now) / 1000));
+        if (t.remainingSeconds <= 0) {
+          t.remainingSeconds = 0;
+          t.running = false;
+          t.done = true;
+          saveTimers();
+          playChime();
+        }
+      });
+      renderDock();
+      if (anyRunning) {
+        const delay = 1000 - (Date.now() % 1000) + 15;
+        tickId = window.setTimeout(tickOnce, delay);
+      } else {
+        tickId = null;
+      }
+    }
+
+    function ensureTicking() {
+      if (tickId !== null) return;
+      const delay = 1000 - (Date.now() % 1000) + 15;
+      tickId = window.setTimeout(tickOnce, delay);
+    }
+
+    function startTimerItem(t: TimerItem) {
+      t.running = true;
+      t.done = false;
+      t.endTime = alignedEndTime(t.remainingSeconds);
+      saveTimers();
+      ensureTicking();
+    }
+
+    function pauseTimerItem(t: TimerItem) {
+      if (t.endTime) {
+        t.remainingSeconds = Math.max(0, Math.round((t.endTime - Date.now()) / 1000));
+      }
+      t.running = false;
+      saveTimers();
+    }
+
+    function syncTriggerHighlights() {
+      const labels = new Set(timers.map((t) => t.label));
+      document.querySelectorAll<HTMLElement>('[data-timer]').forEach((el) => {
+        const lbl = el.dataset.label || 'Timer';
+        el.classList.toggle('is-active', labels.has(lbl));
+      });
+    }
+
+    function syncBodySpace() {
+      const isOpen = dock.classList.contains('is-open');
+      document.body.classList.toggle('has-dock', isOpen);
+      if (!isOpen || landscapeQuery.matches) {
+        document.body.style.paddingBottom = '';
+        return;
+      }
+      const h = dockInner.scrollHeight;
+      document.body.style.paddingBottom = `${h + 32}px`;
+    }
+
+    function createTimerRow(t: TimerItem): HTMLDivElement {
+      const row = document.createElement('div');
+      row.className = 'timer-row';
+      row.dataset.timerId = t.id;
+
+      const top = document.createElement('div');
+      top.className = 'timer-top';
+
+      const pauseBtn = document.createElement('button');
+      pauseBtn.type = 'button';
+      pauseBtn.className = 'timer-icon-btn pause-btn';
+      pauseBtn.ariaLabel = 'Pause timer';
+      pauseBtn.addEventListener('click', () => {
+        if (t.running) pauseTimerItem(t);
+        else startTimerItem(t);
+        renderDock();
+      });
+
+      const readout = document.createElement('button');
+      readout.type = 'button';
+      readout.className = 'timer-readout';
+      readout.title = 'Click to edit duration';
+
+      readout.addEventListener('click', () => {
+        const wasRunning = t.running;
+        pauseTimerItem(t);
+
+        const total = Math.max(0, Math.round(t.remainingSeconds));
+        const mins = Math.floor(total / 60);
+        const secs = total % 60;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'timer-edit-wrap';
+
+        const minInput = document.createElement('input');
+        minInput.type = 'text';
+        minInput.inputMode = 'numeric';
+        minInput.pattern = '[0-9]*';
+        minInput.className = 'timer-edit-num';
+        minInput.value = String(mins);
+        minInput.ariaLabel = 'Minutes';
+
+        const sep = document.createElement('span');
+        sep.className = 'timer-edit-sep';
+        sep.textContent = ':';
+
+        const secInput = document.createElement('input');
+        secInput.type = 'text';
+        secInput.inputMode = 'numeric';
+        secInput.pattern = '[0-9]*';
+        secInput.className = 'timer-edit-num';
+        secInput.value = String(secs).padStart(2, '0');
+        secInput.ariaLabel = 'Seconds';
+
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = 't-btn accent';
+        okBtn.textContent = '✓';
+        okBtn.ariaLabel = 'Apply time';
+
+        wrap.append(minInput, sep, secInput, okBtn);
+        top.replaceChild(wrap, readout);
+        minInput.focus();
+        minInput.select();
+
+        const commit = () => {
+          const m = Math.max(0, parseInt(minInput.value.replace(/\D/g, ''), 10) || 0);
+          const s = Math.max(0, parseInt(secInput.value.replace(/\D/g, ''), 10) || 0);
+          const parsed = m * 60 + s;
+          if (parsed > 0) {
+            t.initialSeconds = parsed;
+            t.remainingSeconds = parsed;
+            t.done = false;
+          }
+          if (wrap.parentElement === top) top.replaceChild(readout, wrap);
+          if (wasRunning) startTimerItem(t);
+          saveTimers();
+          renderDock();
+        };
+
+        okBtn.addEventListener('click', commit);
+
+        [minInput, secInput].forEach((inp) => {
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') commit();
+            if (e.key === 'Escape') {
+              if (wrap.parentElement === top) top.replaceChild(readout, wrap);
+              if (wasRunning) startTimerItem(t);
+              renderDock();
+            }
+          });
+        });
+
+        wrap.addEventListener('focusout', (e) => {
+          const next = e.relatedTarget as Node | null;
+          if (!next || !wrap.contains(next)) {
+            commit();
+          }
+        });
+      });
+
+      const lbl = document.createElement('span');
+      lbl.className = 'timer-label';
+      lbl.textContent = t.label;
+
+      const subEl = document.createElement('span');
+      subEl.className = 'timer-sub';
+      subEl.hidden = true;
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 't-btn dismiss';
+      closeBtn.ariaLabel = 'Dismiss timer';
+      closeBtn.innerHTML = CLOSE_SVG;
+      closeBtn.addEventListener('click', () => {
+        const idx = timers.indexOf(t);
+        if (idx !== -1) timers.splice(idx, 1);
+        saveTimers();
+        row.remove();
+        renderDock();
+      });
+
+      top.append(pauseBtn, readout, lbl, closeBtn, subEl);
+
+      const controls = document.createElement('div');
+      controls.className = 'timer-controls';
+
+      const plusBtn = document.createElement('button');
+      plusBtn.type = 'button';
+      plusBtn.className = 't-btn plus-btn';
+      plusBtn.textContent = '+1m';
+      plusBtn.addEventListener('click', () => {
+        t.remainingSeconds += 60;
+        if (t.running && t.endTime) {
+          t.endTime += 60 * 1000;
+        }
+        if (t.done) {
+          startTimerItem(t);
+        } else {
+          saveTimers();
+        }
+        renderDock();
+      });
+
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 't-btn reset-btn';
+      resetBtn.textContent = 'Reset';
+      resetBtn.addEventListener('click', () => {
+        t.remainingSeconds = t.initialSeconds;
+        t.endTime = null;
+        t.done = false;
+        t.running = false;
+        saveTimers();
+        renderDock();
+      });
+
+      const progressTrack = document.createElement('div');
+      progressTrack.className = 'timer-progress';
+      const progressFill = document.createElement('div');
+      progressFill.className = 'timer-progress-fill';
+      progressTrack.appendChild(progressFill);
+
+      controls.append(plusBtn, resetBtn);
+      row.append(top, controls, progressTrack);
+      return row;
+    }
+
+    function renderDock() {
+      const isOpen = timers.length > 0;
+      dock.classList.toggle('is-open', isOpen);
+      dock.classList.toggle('is-single', timers.length === 1);
+      dock.setAttribute('aria-hidden', String(!isOpen));
+      ensureBlinking();
+      syncTriggerHighlights();
+
+      const activeIds = new Set(timers.map((t) => t.id));
+      Array.from(timerList.children).forEach((el) => {
+        const id = (el as HTMLElement).dataset.timerId;
+        if (id && !activeIds.has(id)) el.remove();
+      });
+
+      timers.forEach((t) => {
+        let row = timerList.querySelector<HTMLDivElement>(`[data-timer-id="${t.id}"]`);
+        if (!row) {
+          row = createTimerRow(t);
+          timerList.appendChild(row);
+        }
+
+        row.classList.toggle('is-paused', !t.running && !t.done);
+        row.classList.toggle('is-done', t.done);
+
+        const readout = row.querySelector<HTMLButtonElement>('.timer-readout');
+        if (readout) renderClockDigits(readout, t.remainingSeconds);
+
+        const lbl = row.querySelector<HTMLSpanElement>('.timer-label');
+        if (lbl) lbl.textContent = t.label;
+
+        const subEl = row.querySelector<HTMLSpanElement>('.timer-sub');
+        if (subEl) {
+          const cueText = t.cue || 'Check food';
+          const timeStr = t.endTime ? formatFinishTime(t.endTime) : '--:--';
+          subEl.hidden = false;
+          subEl.textContent = `${timeStr} · ${cueText}`;
+        }
+
+        const pauseBtn = row.querySelector<HTMLButtonElement>('.pause-btn');
+        if (pauseBtn) {
+          pauseBtn.disabled = t.done;
+          pauseBtn.innerHTML = t.running ? PAUSE_SVG : PLAY_SVG;
+          pauseBtn.ariaLabel = t.running ? 'Pause timer' : 'Resume timer';
+        }
+
+        const fill = row.querySelector<HTMLDivElement>('.timer-progress-fill');
+        if (fill) {
+          const total = Math.max(1, t.initialSeconds, t.remainingSeconds);
+          const pct = t.done ? 0 : Math.min(1, Math.max(0, t.remainingSeconds / total));
+          fill.style.transform = `scaleX(${pct})`;
+        }
+      });
+
+      syncBodySpace();
+    }
+
+    function toggleOrAddTimer(seconds: number, label: string, cue?: string) {
+      const existing = timers.find((t) => t.label === label);
+      if (existing) {
+        if (existing.running) pauseTimerItem(existing);
+        else startTimerItem(existing);
+        renderDock();
+        return;
+      }
+
+      timers.push({
+        id: Math.random().toString(36).slice(2, 8),
+        label,
+        cue,
+        initialSeconds: seconds,
+        remainingSeconds: seconds,
+        endTime: alignedEndTime(seconds),
+        running: true,
+        done: false,
+      });
+      saveTimers();
+      ensureTicking();
+      renderDock();
+    }
+
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as HTMLElement).closest<HTMLElement>('[data-timer]');
+      if (!trigger) return;
+      const seconds = Number(trigger.dataset.timer || 60);
+      const label = trigger.dataset.label || 'Timer';
+      const cue = trigger.dataset.cue;
+      toggleOrAddTimer(seconds, label, cue);
+    });
+
+    landscapeQuery.addEventListener('change', syncBodySpace);
+    window.addEventListener('resize', syncBodySpace);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(syncBodySpace).observe(dockInner);
+    }
+
+    document.addEventListener('astro:page-load', () => {
+      syncTriggerHighlights();
+      syncBodySpace();
+    });
+
+    // Restore persisted timers
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as TimerItem[];
+        const now = Date.now();
+        let anyRunning = false;
+        saved.forEach((item) => {
+          if (item.running && item.endTime) {
+            item.remainingSeconds = Math.max(0, Math.round((item.endTime - now) / 1000));
+            if (item.remainingSeconds <= 0) {
+              item.remainingSeconds = 0;
+              item.running = false;
+              item.done = true;
+            } else {
+              anyRunning = true;
+            }
+          }
+          timers.push(item);
+        });
+        if (anyRunning) ensureTicking();
+        if (timers.length > 0) renderDock();
+      }
+    } catch {
+      // Ignore invalid storage data
+    }
+  }
+</script>
