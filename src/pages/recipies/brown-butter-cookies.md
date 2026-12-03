@@ -39,8 +39,8 @@ servings: 16
 
 > Don't skip the chill: with lower sugar, resting the dough lets the flour hydrate properly so the cookies bake up chewy, rich, and malty rather than bready or cakey.
 
-7. **Bake:** Heat your oven to 180°C (160°C Fan / Gas 4) and space 6-8 dough balls well apart on a parchment-lined baking tray. Gently press each dough ball down by about a third with your palm before baking (since lower-sugar dough won't spread as fast on its own). Bake for 11-13 minutes until the edges are crisp and golden brown while the centres still look soft and slightly underdone.
+7. **Bake:** Heat your oven to 180°C (160°C Fan / Gas 4) and space 6-8 dough balls well apart on a parchment-lined baking tray. Gently press each dough ball down by about a third with your palm before baking (since lower-sugar dough won't spread as fast on its own). Bake for <span data-timer="720" data-label="Bake cookies" data-cue="Check: edges crisp and golden, centres still soft">11-13 minutes</span> until the edges are crisp and golden brown while the centres still look soft and slightly underdone.
 
-8. **Finish:** Immediately sprinkle flaky sea salt over the hot cookies while the chocolate pools are still glossy, and leave them on the hot tray for 5 minutes to set before moving them to a wire rack.
+8. **Finish:** Immediately sprinkle flaky sea salt over the hot cookies while the chocolate pools are still glossy, and leave them on the hot tray for <span data-timer="300" data-label="Tray rest" data-cue="Check: set enough to lift cleanly">5 minutes</span> to set before moving them to a wire rack.
 
 > Adjusted from [Tasty's Brown Butter Chocolate Chip Cookies](https://www.youtube.com/watch?v=rEdl2Uetpvo) with reduced sugar.

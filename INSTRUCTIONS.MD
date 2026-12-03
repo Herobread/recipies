@@ -96,6 +96,14 @@ Numbered steps must follow standard Markdown numbered list syntax:
 * You can reuse `<span data-qty="100">100</span>` inside steps. The stepper JS queries all `[data-qty]` elements across the entire page, so step instructions will scale along with the ingredient list.
 
 
+4. **Inline timers in steps (Optional)**:
+* Only add timers where time is a real proxy (baking, proofing, boiling, chilling, steeping), not for temp/feel steps like searing steak or multi-hour sous vide baths.
+* Syntax: `<span data-timer="660" data-label="Boil rice" data-cue="Check: squish a grain - no hard core, plumped up">10-12 minutes</span>`
+* `data-timer`: Duration in seconds (`660` = 11 minutes).
+* `data-label`: Short timer name shown in the dock (`Boil rice`).
+* `data-cue`: Concise sensory check shown under the timer (`Check: ...`), using standard hyphens (`-`) and never em-dashes.
+
+
 
 ---
 
@@ -127,6 +135,7 @@ Use the Markdown blockquote marker `>` for tips, warnings, notes, or source attr
 | ------------------ | ------------------------------------------------------------- | ---------------------------------------------- |
 | **Workflow**       | Create only `src/pages/recipies/<slug>.md`                   | Modifying `RecipeLayout.astro` or other code   |
 | **Quantity**       | `<span data-qty="50">50</span>g sugar`                        | `<span data-qty="50">50</span> g sugar`        |
+| **Timers**         | `<span data-timer="420" data-label="Bake" data-cue="Check: golden">7m</span>` | Timers on feel/temp steps (e.g. steak) |
 | **Separators**     | ` - for the meringue`                                         | ` — for the meringue` (no em-dashes)           |
 | **Notes & Source** | `> Tip or source link goes here`                              | Raw `main p` without `>`                       |
 | **Step numbering** | `1.`, `2.`, `3.`, `4.`                                        | Resetting to `1.` after a note                 |

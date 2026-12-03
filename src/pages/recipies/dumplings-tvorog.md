@@ -22,11 +22,11 @@ servings: 9
 
 ## Method
 
-1. **Scald and grind poppy seeds:** Pour boiling water over the poppy seeds, let steep for 10–15 minutes, drain thoroughly through a fine-mesh sieve, and grind in a mortar, blender, or coffee grinder until milky.
+1. **Scald and grind poppy seeds:** Pour boiling water over the poppy seeds, let steep for <span data-timer="750" data-label="Steep poppy seeds" data-cue="Check: seeds softened, ready to drain">10–15 minutes</span>, drain thoroughly through a fine-mesh sieve, and grind in a mortar, blender, or coffee grinder until milky.
 
 2. **Make the choux dough (заварне тісто):** In a large bowl or food processor bowl, combine <span data-qty="1000">1000</span>g plain flour and <span data-qty="1.5">1.5</span>tsp fine sea salt. Pour in <span data-qty="500">500</span>ml hot water (steaming, around 70–80°C) and <span data-qty="8">8</span>tbsp sunflower oil. Mix until a cohesive dough forms.
 
-3. **Knead and rest:** Knead the dough on a lightly floured surface for 3–5 minutes until smooth and supple. Wrap tightly in cling film and let rest in the fridge for 20–30 minutes to relax the gluten.
+3. **Knead and rest:** Knead the dough on a lightly floured surface for 3–5 minutes until smooth and supple. Wrap tightly in cling film and let rest in the fridge for <span data-timer="1500" data-label="Rest dough" data-cue="Check: dough relaxed and supple">20–30 minutes</span> to relax the gluten.
 
 4. **Prepare savoury filling:** In a medium bowl, mash the curd cheese with a fork. Add <span data-qty="2">2</span>medium eggs, the ground poppy seeds, <span data-qty="1.5">1.5</span>tsp fine sea salt, and <span data-qty="1">1</span>tsp black pepper. Fold in the fresh dill and sliced chives, then mix until evenly incorporated.
 

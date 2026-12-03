@@ -26,7 +26,7 @@ servings: 6
 
 > Do not overwork the dough; excess gluten development will ruin the characteristic short, crumbly texture.
 
-4. **Roll & chill:** If the dough is firm and workable, roll between two sheets of baking paper to a uniform thickness of 5 mm. If greasy or too soft, refrigerate for 20-30 minutes before rolling.
+4. **Roll & chill:** If the dough is firm and workable, roll between two sheets of baking paper to a uniform thickness of 5 mm. If greasy or too soft, refrigerate for <span data-timer="1500" data-label="Chill dough" data-cue="Check: firm enough to roll cleanly">20-30 minutes</span> before rolling.
 
 5. **Shape:** Using a sharp knife or fluted pastry wheel, cut the chilled sheet into pointed oval / lemon shapes (approximately 9 cm long by 4.5 cm wide). Pinch the tapered tips lightly to define the classic silhouette.
 
@@ -36,6 +36,6 @@ servings: 6
 
 > Chilling prevents the butter and olive oil from melting out prematurely in the oven, keeping the defined edges sharp.
 
-7. **Bake:** Bake in an oven preheated to 170°C (fan) for about 20 minutes, or until evenly golden.
+7. **Bake:** Bake in an oven preheated to 170°C (fan) for about <span data-timer="1200" data-label="Bake ofella" data-cue="Check: evenly golden">20 minutes</span>, or until evenly golden.
 
 8. **Cool & set:** Leave the biscuits to cool completely on the baking tray. They remain fragile while warm and solidify to their signature crisp snap as they reach room temperature.

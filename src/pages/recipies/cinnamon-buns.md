@@ -28,7 +28,7 @@ servings: 20
 
 3. **Knead dough:** Add the butter, sugar, salt, cardamom, and flour. Work the dough for about 10 minutes in a stand mixer until smooth, elastic, and just firm enough to touch without sticking to your fingers.
 
-4. **First rise:** Cover the bowl and let the dough rise for about 30 minutes, or until doubled in size.
+4. **First rise:** Cover the bowl and let the dough rise for about <span data-timer="1800" data-label="First rise" data-cue="Check: doubled in size, springs back slowly">30 minutes</span>, or until doubled in size.
 
 5. **Make filling:** Combine the softened butter, sugar, and cinnamon in a bowl until smooth and spreadable.
 
@@ -40,11 +40,11 @@ servings: 20
 
 9. **Arrange:** Place the buns on baking sheets lined with baking paper.
 
-10. **Second rise:** Cover with a towel and let rise for 30 minutes. Meanwhile, preheat the oven to 250°C (480°F).
+10. **Second rise:** Cover with a towel and let rise for <span data-timer="1800" data-label="Second rise" data-cue="Check: puffy, passes poke test">30 minutes</span>. Meanwhile, preheat the oven to 250°C (480°F).
 
 11. **Egg wash & top:** Whisk the egg in a small bowl, brush over the buns, and sprinkle generously with pearl sugar or raw sugar.
 
-12. **Bake:** Bake in the middle of the oven for 6-8 minutes until golden brown on both top and bottom.
+12. **Bake:** Bake in the middle of the oven for <span data-timer="420" data-label="Bake buns" data-cue="Check: golden brown top and bottom">6-8 minutes</span> until golden brown on both top and bottom.
 
 13. **Cool:** Transfer the buns to a wire rack and let cool completely.
 
