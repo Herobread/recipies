@@ -295,6 +295,35 @@ const defaultServings = frontmatter.servings || 2;
         color: inherit;
         font-variant-numeric: tabular-nums lining-nums;
         margin-right: 0.25rem;
+        padding-bottom: 1px;
+        border-bottom: 1px dotted #C4BDB3;
+        cursor: text;
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+
+      [data-qty]:hover,
+      [data-qty].is-anchor {
+        border-bottom-color: var(--accent);
+        color: var(--accent);
+      }
+
+      ul li.is-done [data-qty] {
+        border-bottom-color: transparent;
+      }
+
+      .qty-edit-input {
+        font-family: var(--font-sans);
+        font-size: inherit;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums lining-nums;
+        width: 3.4rem;
+        text-align: right;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid var(--accent);
+        color: var(--accent);
+        margin-right: 0.25rem;
+        outline: none;
       }
 
       /* Unified counter scope on main container */
@@ -336,6 +365,29 @@ const defaultServings = frontmatter.servings || 2;
         font-variant-numeric: tabular-nums lining-nums;
         line-height: 1.68;
         user-select: none;
+        transition: color 0.15s ease;
+      }
+
+      ol li.is-step-done {
+        opacity: 0.42;
+        transition: opacity 0.15s ease;
+      }
+
+      ol li.is-step-current::before {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .step-marker {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: var(--content-indent);
+        height: 1.68em;
+        background: transparent;
+        border: none;
+        padding: 0;
+        cursor: pointer;
       }
 
       /* Typography */
@@ -460,6 +512,7 @@ const defaultServings = frontmatter.servings || 2;
       interface RecipeState {
         checked: number[];
         servings?: number;
+        activeStep?: number;
         savedAt: number;
       }
 
@@ -482,17 +535,22 @@ const defaultServings = frontmatter.servings || 2;
         }
       }
 
-      function saveRecipeState(items: NodeListOf<HTMLLIElement>, servings: number, baseServings: number) {
+      function saveRecipeState(
+        items: NodeListOf<HTMLLIElement>,
+        servings: number,
+        baseServings: number,
+        activeStep: number
+      ) {
         try {
           const checked: number[] = [];
           items.forEach((li, index) => {
             if (li.classList.contains('is-done')) checked.push(index);
           });
-          if (checked.length === 0 && servings === baseServings) {
+          if (checked.length === 0 && servings === baseServings && activeStep === 0) {
             localStorage.removeItem(getStorageKey());
             return;
           }
-          const state: RecipeState = { checked, servings, savedAt: Date.now() };
+          const state: RecipeState = { checked, servings, activeStep, savedAt: Date.now() };
           localStorage.setItem(getStorageKey(), JSON.stringify(state));
         } catch {
           // Ignore storage quota or private-mode restrictions
@@ -505,8 +563,10 @@ const defaultServings = frontmatter.servings || 2;
         const btnInc = document.getElementById('btn-inc');
         const qtyElements = document.querySelectorAll<HTMLElement>('[data-qty]');
         const items = document.querySelectorAll<HTMLLIElement>('main ul li');
+        const stepItems = document.querySelectorAll<HTMLLIElement>('main ol li');
         const savedState = loadRecipeState();
         const checkedSet = new Set(savedState?.checked ?? []);
+        let activeStep = savedState?.activeStep ?? 0;
 
         if (!input || input.dataset.scalerInit) return;
         input.dataset.scalerInit = 'true';
@@ -518,11 +578,13 @@ const defaultServings = frontmatter.servings || 2;
           }
         });
 
-        function updateQuantities(target: number) {
+        function updateQuantities(target: number, anchorEl?: HTMLElement) {
           if (isNaN(target) || target <= 0) return;
           const factor = target / baseServings;
 
           qtyElements.forEach(el => {
+            el.classList.toggle('is-anchor', el === anchorEl);
+            if (el === anchorEl) return;
             const base = parseFloat(el.dataset.baseQty || '0');
             if (!isNaN(base)) {
               const scaled = base * factor;
@@ -532,8 +594,8 @@ const defaultServings = frontmatter.servings || 2;
         }
 
         function persist() {
-          const currentServings = parseInt(input!.value, 10) || baseServings;
-          saveRecipeState(items, currentServings, baseServings);
+          const currentServings = parseFloat(input!.value) || baseServings;
+          saveRecipeState(items, currentServings, baseServings, activeStep);
         }
 
         // Restore saved servings if within TTL
@@ -541,6 +603,90 @@ const defaultServings = frontmatter.servings || 2;
           input.value = savedState.servings.toString();
           updateQuantities(savedState.servings);
         }
+
+        // Anchor scaling: click any [data-qty] number to scale the whole recipe to match it
+        qtyElements.forEach(el => {
+          el.title = 'Tap to scale recipe by this ingredient';
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (el.dataset.editing === 'true') return;
+            el.dataset.editing = 'true';
+
+            const prevText = el.innerText.trim();
+            const base = parseFloat(el.dataset.baseQty || prevText);
+            const edit = document.createElement('input');
+            edit.type = 'text';
+            edit.inputMode = 'decimal';
+            edit.className = 'qty-edit-input';
+            edit.value = prevText;
+            edit.setAttribute('aria-label', 'Scale by ingredient quantity');
+
+            el.replaceWith(edit);
+            edit.focus();
+            edit.select();
+
+            const applyFromInput = () => {
+              const val = parseFloat(edit.value.replace(',', '.'));
+              if (!isNaN(val) && val > 0 && base > 0) {
+                const factor = val / base;
+                const scaledServings = Math.round(baseServings * factor * 10) / 10;
+                input!.value = scaledServings.toString();
+                el.innerText = (Math.round(val * 100) / 100).toString();
+                updateQuantities(scaledServings, el);
+              }
+            };
+
+            const finish = (commitChanges: boolean) => {
+              if (commitChanges) {
+                applyFromInput();
+                persist();
+              } else {
+                el.innerText = prevText;
+              }
+              delete el.dataset.editing;
+              if (edit.parentNode) edit.replaceWith(el);
+            };
+
+            edit.addEventListener('input', applyFromInput);
+            edit.addEventListener('blur', () => finish(true));
+            edit.addEventListener('keydown', (ke) => {
+              if (ke.key === 'Enter') {
+                ke.preventDefault();
+                edit.blur();
+              }
+              if (ke.key === 'Escape') {
+                ke.preventDefault();
+                finish(false);
+              }
+            });
+          });
+        });
+
+        // Step progress marking: tap step numeral (1., 2., ...) to mark current place
+        function renderStepProgress() {
+          stepItems.forEach((li, idx) => {
+            const stepNum = idx + 1;
+            li.classList.toggle('is-step-done', activeStep > 0 && stepNum < activeStep);
+            li.classList.toggle('is-step-current', activeStep > 0 && stepNum === activeStep);
+          });
+        }
+
+        stepItems.forEach((li, idx) => {
+          if (li.querySelector('.step-marker')) return;
+          const stepNum = idx + 1;
+          const marker = document.createElement('button');
+          marker.type = 'button';
+          marker.className = 'step-marker';
+          marker.setAttribute('aria-label', `Mark step ${stepNum} as current`);
+          marker.addEventListener('click', (e) => {
+            e.stopPropagation();
+            activeStep = activeStep === stepNum ? 0 : stepNum;
+            renderStepProgress();
+            persist();
+          });
+          li.appendChild(marker);
+        });
+        renderStepProgress();
 
         // Wrap list item children in .item-content so strike-through hugs ONLY the actual text length
         items.forEach((li, index) => {
@@ -568,8 +714,14 @@ const defaultServings = frontmatter.servings || 2;
             persist();
           };
 
-          li.addEventListener('mousedown', (e) => e.preventDefault());
-          li.addEventListener('click', toggle);
+          li.addEventListener('mousedown', (e) => {
+            if ((e.target as HTMLElement).closest('[data-qty], .qty-edit-input')) return;
+            e.preventDefault();
+          });
+          li.addEventListener('click', (e) => {
+            if ((e.target as HTMLElement).closest('[data-qty], .qty-edit-input')) return;
+            toggle();
+          });
           li.addEventListener('keydown', (e) => {
             if (e.key === ' ' || e.key === 'Enter') {
               e.preventDefault();
