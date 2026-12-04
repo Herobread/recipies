@@ -66,6 +66,15 @@ const defaultServings = frontmatter.servings || 2;
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .nav-actions {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.45rem;
       }
 
       .fs-btn {
@@ -475,7 +484,11 @@ const defaultServings = frontmatter.servings || 2;
     <header>
       <nav>
         <a href={import.meta.env.BASE_URL} class="back-link">← Recipes</a>
-        <button type="button" class="fs-btn" id="fs-toggle" aria-pressed="false">Fullscreen</button>
+        <div class="nav-actions">
+          <button type="button" class="fs-btn" id="copy-recipe">Copy recipe</button>
+          <button type="button" class="fs-btn" id="copy-link">Copy link</button>
+          <button type="button" class="fs-btn" id="fs-toggle" aria-pressed="false">Fullscreen</button>
+        </div>
       </nav>
       <h1 transition:name={titleTransitionName(frontmatter.title)}>{frontmatter.title}</h1>
       
@@ -864,6 +877,141 @@ const defaultServings = frontmatter.servings || 2;
         }
       }
 
+      function extractCleanText(el: Element): string {
+        const clone = el.cloneNode(true) as HTMLElement;
+        clone.querySelectorAll('.step-marker').forEach(m => m.remove());
+        clone.querySelectorAll<HTMLElement>('[data-qty]').forEach(qty => {
+          qty.after(document.createTextNode(' '));
+        });
+        return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+      }
+
+      function extractBlockquoteLines(bq: Element): string[] {
+        const parts = Array.from(bq.querySelectorAll('p'))
+          .map(p => extractCleanText(p))
+          .filter(Boolean);
+        return parts.length ? parts : [extractCleanText(bq)].filter(Boolean);
+      }
+
+      function serializeRecipe(): string {
+        const title = document.querySelector('header h1')?.textContent?.trim() || '';
+        const time = document.querySelector('.time-pill')?.textContent?.trim() || '';
+        const servings = (document.getElementById('servings-input') as HTMLInputElement | null)?.value?.trim();
+        const main = document.getElementById('main-content');
+        if (!main) return '';
+
+        const lines: string[] = [];
+        if (title) lines.push(`# ${title}`);
+        const meta: string[] = [];
+        if (time) meta.push(`Time: ${time}`);
+        if (servings) meta.push(`Servings: ${servings}`);
+        if (meta.length) lines.push(meta.join(' | '));
+
+        let stepCounter = 0;
+        Array.from(main.children).forEach(child => {
+          const tag = child.tagName;
+          if (tag === 'H2') {
+            lines.push('', `## ${extractCleanText(child)}`);
+          } else if (tag === 'H3') {
+            lines.push('', `### ${extractCleanText(child)}`);
+          } else if (tag === 'UL') {
+            lines.push('');
+            child.querySelectorAll(':scope > li').forEach(li => {
+              const text = extractCleanText(li);
+              if (text) lines.push(`- ${text}`);
+            });
+          } else if (tag === 'OL') {
+            lines.push('');
+            child.querySelectorAll(':scope > li').forEach(li => {
+              stepCounter += 1;
+              const clone = li.cloneNode(true) as HTMLElement;
+              const nestedQuotes = Array.from(clone.querySelectorAll('blockquote'));
+              nestedQuotes.forEach(bq => bq.remove());
+              const text = extractCleanText(clone);
+              if (text) lines.push(`${stepCounter}. ${text}`);
+              nestedQuotes.forEach(bq => {
+                extractBlockquoteLines(bq).forEach(q => lines.push(`   > ${q}`));
+              });
+            });
+          } else if (tag === 'BLOCKQUOTE') {
+            const quoteLines = extractBlockquoteLines(child);
+            if (quoteLines.length) {
+              lines.push('');
+              quoteLines.forEach(q => lines.push(`> ${q}`));
+            }
+          } else if (tag === 'P') {
+            const text = extractCleanText(child);
+            if (text) lines.push('', text);
+          }
+        });
+
+        return lines.join('\n').trim();
+      }
+
+      async function copyText(text: string): Promise<boolean> {
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {
+          // Fall through to legacy copy
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch {
+          return false;
+        }
+      }
+
+      const buttonTimers = new WeakMap<HTMLButtonElement, number>();
+
+      function flashButtonLabel(btn: HTMLButtonElement, activeLabel: string, idleLabel: string) {
+        btn.textContent = activeLabel;
+        btn.setAttribute('aria-pressed', 'true');
+        window.clearTimeout(buttonTimers.get(btn));
+        const id = window.setTimeout(() => {
+          btn.textContent = idleLabel;
+          btn.setAttribute('aria-pressed', 'false');
+        }, 1800);
+        buttonTimers.set(btn, id);
+      }
+
+      function initCopyRecipe() {
+        const copyBtn = document.getElementById('copy-recipe') as HTMLButtonElement | null;
+        if (!copyBtn || copyBtn.dataset.bound) return;
+        copyBtn.dataset.bound = 'true';
+
+        copyBtn.addEventListener('click', async () => {
+          const text = serializeRecipe();
+          if (!text) return;
+          if (await copyText(text)) {
+            flashButtonLabel(copyBtn, 'Copied', 'Copy recipe');
+          }
+        });
+      }
+
+      function initCopyLink() {
+        const linkBtn = document.getElementById('copy-link') as HTMLButtonElement | null;
+        if (!linkBtn || linkBtn.dataset.bound) return;
+        linkBtn.dataset.bound = 'true';
+
+        linkBtn.addEventListener('click', async () => {
+          if (await copyText(window.location.href)) {
+            flashButtonLabel(linkBtn, 'Copied', 'Copy link');
+          }
+        });
+      }
+
       function onPageLoad() {
         if (isRecipePage()) {
           try {
@@ -874,6 +1022,8 @@ const defaultServings = frontmatter.servings || 2;
         initWakeLock();
         initRecipeEscape();
         initFullscreen();
+        initCopyRecipe();
+        initCopyLink();
       }
 
       document.addEventListener('astro:page-load', onPageLoad);
