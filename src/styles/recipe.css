@@ -1,0 +1,497 @@
+/* Navigation */
+header nav {
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.nav-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem 0.9rem;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.15rem 0.25rem 0;
+  border-radius: var(--radius-xs);
+  font-size: 0.8125rem;
+  font-weight: 450;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.back-link:hover {
+  color: var(--accent);
+}
+
+/* Title & Header */
+h1 {
+  width: fit-content;
+  max-width: 100%;
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-size: clamp(2rem, 4.5vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 350;
+  color: var(--text-primary);
+  margin: 0 0 1.25rem;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.time-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8125rem;
+  font-weight: 450;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+/* Stepper */
+.servings-stepper {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  height: 32px;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.servings-stepper:focus-within {
+  border-color: var(--accent);
+}
+
+.stepper-label {
+  font-size: 0.75rem;
+  font-weight: 450;
+  color: var(--text-muted);
+  padding: 0 0.55rem 0 0.7rem;
+  user-select: none;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.step-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  width: 30px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  touch-action: manipulation;
+}
+
+.step-btn:hover {
+  background: var(--surface-subtle);
+  color: var(--accent);
+}
+
+.servings-input {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: center;
+  width: 1.85rem;
+  height: 100%;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  border-radius: 0;
+  outline: none;
+}
+
+.servings-input::-webkit-outer-spin-button,
+.servings-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Headings */
+h2 {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-size: 1.3rem;
+  font-weight: 350;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  margin: 2.5rem 0 0.95rem;
+}
+
+h2.has-section-action {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.reset-btn {
+  letter-spacing: -0.012em;
+  opacity: 0;
+  transform: translateY(2px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s var(--ease-out),
+    color 0.15s ease;
+}
+
+.reset-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reset-btn {
+    transition: none;
+    transform: none;
+  }
+}
+
+h3 {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  margin: 1.5rem 0 0.5rem;
+}
+
+/* ================================================================
+   INGREDIENTS & EQUIPMENT LISTS
+   ================================================================ */
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+
+ul li {
+  position: relative;
+  display: block;
+  padding: 0.38rem 0 0.38rem var(--content-indent);
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+/* Checkbox: sits flush at left 0 */
+ul li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.56rem;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+ul li:hover::before {
+  border-color: var(--text-muted);
+}
+
+/* Active checkmark using CSS mask so ink always matches --bg in light & dark mode */
+ul li.is-done::before {
+  background-color: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+ul li.is-done::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.56rem;
+  width: 14px;
+  height: 14px;
+  background-color: var(--bg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M3 7.2L5.8 10L11 4' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M3 7.2L5.8 10L11 4' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Completed item text wrapper: strikes ONLY the text length, never empty space */
+.item-content {
+  display: inline;
+  transition: opacity 0.15s ease;
+}
+
+ul li.is-done {
+  opacity: 0.42;
+}
+
+ul li.is-done .item-content {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--text-muted);
+  text-decoration-skip-ink: none;
+  color: var(--text-muted);
+}
+
+[data-qty] {
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums lining-nums;
+  margin-right: 0.25rem;
+  padding-bottom: 1px;
+  border-bottom: 1px dotted var(--border-control);
+  cursor: text;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+[data-qty]:hover,
+[data-qty].is-anchor {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+ul li.is-done [data-qty] {
+  color: inherit;
+  border-bottom-color: transparent;
+}
+
+.qty-edit-input {
+  font-family: var(--font-sans);
+  font-size: inherit;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  width: 3.4rem;
+  text-align: right;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--accent);
+  color: var(--accent);
+  margin-right: 0.25rem;
+  outline: none;
+}
+
+/* Unified counter scope on main container */
+main {
+  counter-reset: step-counter;
+}
+
+/* ================================================================
+   METHOD ORDERED LIST: Numeral at 0, text at var(--content-indent)
+   ================================================================ */
+ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+ol li {
+  counter-increment: step-counter;
+  position: relative;
+  display: block;
+  padding: 0 0 0 var(--content-indent);
+  margin-bottom: 1.15rem;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.68;
+}
+
+/* Number: locked flush to left 0 with identical line-height for baseline lock */
+ol li::before {
+  content: counter(step-counter) ".";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--content-indent);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1.68;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+ol li.is-step-done {
+  opacity: 0.42;
+  transition: opacity 0.15s ease;
+}
+
+ol li.is-step-current::before {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.step-marker {
+  position: absolute;
+  left: -0.25rem;
+  top: 0;
+  width: calc(var(--content-indent) + 0.25rem);
+  height: 1.85em;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-xs);
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Typography */
+ol li strong,
+blockquote strong,
+main p strong {
+  color: var(--text-primary);
+  font-weight: 550;
+  letter-spacing: -0.015em;
+}
+
+ol li strong {
+  margin-right: 0.15rem;
+}
+
+em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-primary);
+  font-size: 0.98em;
+}
+
+/* Blockquote / notes ('> Note:') */
+blockquote {
+  margin: 1.35rem 0 1.35rem var(--content-indent);
+  padding: 0.5rem 0 0.5rem 0.95rem;
+  border-left: 1.5px solid var(--border-hairline);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.9125rem;
+  line-height: 1.62;
+  transition: border-color 0.2s ease;
+}
+
+blockquote:hover {
+  border-left-color: var(--accent);
+}
+
+blockquote p {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+blockquote p + p {
+  margin-top: 0.5rem !important;
+}
+
+/* Paragraphs inside main */
+main > p {
+  margin: 1.25rem 0 1.25rem var(--content-indent);
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.68;
+}
+
+hr {
+  display: none;
+}
+
+@media (max-width: 540px) {
+  header nav {
+    margin-bottom: 1.5rem;
+  }
+
+  .nav-actions {
+    gap: 0.25rem 0.7rem;
+  }
+}
+
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface-subtle: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #1f1f1f;
+    --text-muted: #555555;
+    --border-hairline: #cccccc;
+    --border-control: #888888;
+    --border-subtle: #cccccc;
+    --accent: #000000;
+  }
+
+  body {
+    max-width: none;
+    padding: 0;
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+
+  header nav,
+  .step-btn,
+  .step-marker,
+  .reset-btn,
+  .timer-dock {
+    display: none !important;
+  }
+
+  .servings-stepper {
+    border: none;
+    height: auto;
+  }
+
+  .stepper-label {
+    padding: 0 0.35rem 0 0;
+  }
+
+  .servings-input {
+    width: auto;
+    text-align: left;
+  }
+
+  [data-qty],
+  [data-timer] {
+    border-bottom: none;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  ol li,
+  blockquote {
+    break-inside: avoid;
+  }
+}

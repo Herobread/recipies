@@ -9,12 +9,12 @@ servings: 8
 
 - <span data-qty="300">300</span>g Flahavan's rolled jumbo oats
 - <span data-qty="30">30</span>ml olive oil
-- <span data-qty="1">1</span> large egg
+- <span data-qty="1">1</span>large egg
 - <span data-qty="80">80</span>g honey
 - <span data-qty="50">50</span>g pumpkin seeds
 - <span data-qty="50">50</span>g sunflower seeds
 - <span data-qty="50">50</span>g flaked almonds
-- <span data-qty="1">1</span> tsp ground cinnamon
+- <span data-qty="1">1</span>tsp ground cinnamon
 - A pinch of Maldon sea salt flakes
 
 ## Method

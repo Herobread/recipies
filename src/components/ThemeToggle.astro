@@ -1,0 +1,54 @@
+---
+// Minimal theme toggle (light / dark) shared across index and recipe pages
+---
+<button
+  type="button"
+  class="action-btn theme-toggle"
+  data-theme-toggle
+  aria-label="Toggle dark mode"
+  aria-pressed="false"
+>
+  <span class="theme-toggle-label">Dark</span>
+</button>
+
+<script>
+  const STORAGE_KEY = 'kitchen-theme';
+
+  function getActiveTheme(): 'light' | 'dark' {
+    const attr = document.documentElement.dataset.theme;
+    if (attr === 'dark' || attr === 'light') return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function syncThemeButtons() {
+    const isDark = getActiveTheme() === 'dark';
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(isDark));
+      btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      const label = btn.querySelector('.theme-toggle-label');
+      if (label) label.textContent = isDark ? 'Light' : 'Dark';
+    });
+  }
+
+  function initThemeToggle() {
+    syncThemeButtons();
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+      if (btn.dataset.themeBound === 'true') return;
+      btn.dataset.themeBound = 'true';
+      btn.addEventListener('click', () => {
+        const next: 'light' | 'dark' = getActiveTheme() === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem(STORAGE_KEY, next);
+        } catch {
+          // Ignore storage restrictions
+        }
+        syncThemeButtons();
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initThemeToggle);
+  if (document.readyState !== 'loading') initThemeToggle();
+  else document.addEventListener('DOMContentLoaded', initThemeToggle);
+</script>

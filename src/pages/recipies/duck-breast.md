@@ -1,28 +1,19 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: Crispy Duck Breast with Hoisin Glaze
-servings: 2
 time: 20m prep, 6h dry brine, 15m cook
+servings: 2
 ---
 
 ## Ingredients
 
-- <span data-qty="2">2</span> duck breasts
+- <span data-qty="2">2</span>duck breasts
 - **Fine salt** - for dry brining
-- <span data-qty="2">2</span> tbsp hoisin sauce
-- <span data-qty="1">1</span> tsp soy sauce
-- <span data-qty="1">1</span> tsp rice vinegar
-- <span data-qty="5">5</span> tbsp water
+- <span data-qty="2">2</span>tbsp hoisin sauce
+- <span data-qty="1">1</span>tsp soy sauce
+- <span data-qty="1">1</span>tsp rice vinegar
+- <span data-qty="5">5</span>tbsp water
 - **Lemon or lime juice** - a squeeze, to taste
-
-## Equipment
-
-- Stainless steel skillet
-- Sharp knife
-- Meat thermometer
-- Pastry brush
-
----
 
 ## Method
 

@@ -8,7 +8,7 @@ servings: 1
 ## Ingredients
 
 - <span data-qty="150">150</span>g Polish tvorog (twaróg) - crumbled or mashed
-- <span data-qty="3">3</span>–<span data-qty="4">4</span> tbsp natural or Greek yogurt
+- <span data-qty="3">3</span>–<span data-qty="4">4</span>tbsp natural or Greek yogurt
 - Fresh dill - small handful, finely chopped
 - Salt and freshly cracked black pepper - to taste
 
@@ -19,7 +19,7 @@ servings: 1
 </recipe-choice>
 
 <recipe-choice label="Crunch" multiple>
-  <recipe-option value="fried-onions"><span data-qty="2">2</span> tbsp crispy fried onions</recipe-option>
+  <recipe-option value="fried-onions"><span data-qty="2">2</span>tbsp crispy fried onions</recipe-option>
   <recipe-option value="cucumber">Diced cucumber</recipe-option>
   <recipe-option value="radishes">Thinly sliced radishes</recipe-option>
   <recipe-option value="seeds">Toasted pumpkin or sunflower seeds</recipe-option>

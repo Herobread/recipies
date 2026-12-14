@@ -21,13 +21,13 @@ servings: 16
 
 1. **Prep coffee:** Brew the coffee in advance and let it cool completely to room temperature. Mix in balsamic once fully cooled down (will evaporate if too hot).
 
-2. **Zabaglione base:** In a large bowl, beat the yolks on high speed while gradually adding <span data-qty="100">100</span> g sugar until pale, thick, and doubled in volume.
+2. **Zabaglione base:** In a large bowl, beat the yolks on high speed while gradually adding <span data-qty="100">100</span>g sugar until pale, thick, and doubled in volume.
 
 3. **Incorporate mascarpone:** Add the mascarpone into the yolks. Mix fast first to break it down, then slowly and gently until smooth.
 
 > Take care not to overwhip the mascarpone once added, or the cream can split and turn grainy.
 
-4. **French meringue:** In a completely clean, grease-free bowl, whip the egg whites on high speed. Once foamy, gradually stream in the remaining <span data-qty="50">50</span> g sugar. Beat until stiff, glossy peaks form (it should hold firmly when inverted).
+4. **French meringue:** In a completely clean, grease-free bowl, whip the egg whites on high speed. Once foamy, gradually stream in the remaining <span data-qty="50">50</span>g sugar. Beat until stiff, glossy peaks form (it should hold firmly when inverted).
 
 > Any trace of yolk or fat in the bowl or whisks will prevent the whites from reaching stiff peaks.
 

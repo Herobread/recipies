@@ -47,17 +47,17 @@
     bottom: 0;
     transform: translateX(-50%);
     width: 100%;
-    max-width: 720px;
-    background: rgba(250, 250, 248, 0.94);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    max-width: var(--measure);
+    background: var(--bg-elevated);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-top: 1px solid transparent;
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
     pointer-events: none;
     transition:
-      grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      grid-template-rows 0.24s var(--ease-out),
       opacity 0.2s ease,
       border-color 0.2s ease;
     z-index: 50;
@@ -136,19 +136,22 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     flex-shrink: 0;
     background: transparent;
     border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
     color: var(--text-primary);
     cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    touch-action: manipulation;
   }
 
   .timer-icon-btn:hover {
     border-color: var(--accent);
     color: var(--accent);
+    background: var(--surface-subtle);
   }
 
   .timer-row.is-done .timer-icon-btn {
@@ -277,41 +280,46 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     padding: 0;
     border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
     color: var(--text-muted);
   }
 
   .timer-top .dismiss:hover {
     border-color: var(--text-primary);
     color: var(--text-primary);
+    background: var(--surface-subtle);
   }
 
   .timer-controls {
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    padding-left: calc(28px + 0.75rem);
+    padding-left: calc(30px + 0.75rem);
   }
 
   .t-btn {
     background: transparent;
     border: 1px solid var(--border-hairline);
-    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    padding: 0.28rem 0.55rem;
     font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 450;
     font-variant-numeric: tabular-nums;
     color: var(--text-secondary);
     cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    touch-action: manipulation;
   }
 
   .t-btn:hover {
     border-color: var(--text-primary);
     color: var(--text-primary);
+    background: var(--surface-subtle);
   }
 
   .t-btn.accent {
@@ -321,7 +329,7 @@
 
   .t-btn.accent:hover {
     background: var(--accent);
-    color: var(--bg);
+    color: var(--accent-contrast);
   }
 
   @media (orientation: landscape) and (max-height: 540px) {
@@ -463,10 +471,10 @@
     }
   }
 
-  /* Desktop wide screens: quiet floating rail beside centered 660px column */
+  /* Desktop wide screens: quiet floating rail beside centered column */
   @media (min-width: 1260px) and (min-height: 541px) {
     .timer-dock {
-      left: calc(50% + 330px + 1.75rem);
+      left: calc(50% + var(--measure) / 2 + 1.5rem);
       right: auto;
       top: 2.5rem;
       bottom: auto;
@@ -474,10 +482,11 @@
       max-width: none;
       max-height: calc(100vh - 5rem);
       border: 1px solid transparent;
+      border-radius: var(--radius-sm);
       transform: translateY(6px);
       transition:
         opacity 0.2s ease,
-        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.24s var(--ease-out),
         border-color 0.2s ease;
       overflow-y: auto;
       display: block;
@@ -511,6 +520,16 @@
     .timer-controls .t-btn {
       flex: 1;
       text-align: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .timer-dock,
+    .timer-dock-inner,
+    .timer-row,
+    .timer-progress-fill {
+      animation: none;
+      transition: none;
     }
   }
 </style>

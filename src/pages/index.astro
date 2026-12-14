@@ -1,7 +1,8 @@
 ---
-import { ViewTransitions } from 'astro:transitions';
-import '../styles/index.css';
+import BaseHead from '../components/BaseHead.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import TimerDock from '../components/TimerDock.astro';
+import '../styles/index.css';
 import { extractSearchText, parsePrepMinutes, titleTransitionName } from '../utils/recipes';
 
 interface RecipeFrontmatter {
@@ -19,33 +20,49 @@ const sortedRecipes = [...recipes].sort((a, b) =>
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Kitchen</title>
-    <ViewTransitions />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,350;0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;450;500;600&display=swap" rel="stylesheet">
+    <BaseHead title="Kitchen" />
   </head>
   <body>
     <div class="index-shell" id="index-shell">
       <header class="index-header">
         <h1 class="site-title">Kitchen</h1>
-        <span class="recipe-count">{sortedRecipes.length} recipes</span>
+        <div class="index-header-meta">
+          <span
+            class="recipe-count"
+            id="recipe-count"
+            data-total={sortedRecipes.length}
+            aria-live="polite"
+          >
+            {sortedRecipes.length} {sortedRecipes.length === 1 ? 'recipe' : 'recipes'}
+          </span>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <ThemeToggle />
+        </div>
       </header>
 
       <div class="index-body">
         <span class="selection-indicator" id="selection-indicator" aria-hidden="true"></span>
 
         <div class="toolbar" id="toolbar">
-          <input
-            type="search"
-            id="recipe-search"
-            class="search-input"
-            placeholder="Search recipes or ingredients..."
-            aria-label="Search recipes"
-            autocomplete="off"
-          />
+          <div class="search-field">
+            <input
+              type="search"
+              id="recipe-search"
+              class="search-input"
+              placeholder="Search recipes or ingredients..."
+              aria-label="Search recipes"
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="search-clear"
+              class="search-clear"
+              aria-label="Clear search"
+              hidden
+            >
+              ×
+            </button>
+          </div>
           <div class="sort-controls" role="group" aria-label="Sort recipes">
             <button type="button" class="sort-btn" id="sort-name" aria-pressed="true">Name</button>
             <span class="sort-sep" aria-hidden="true">/</span>

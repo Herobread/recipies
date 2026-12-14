@@ -6,6 +6,8 @@ export function initRecipeControls() {
   const toolbar = document.getElementById('toolbar');
   const indicator = document.getElementById('selection-indicator');
   const searchInput = document.getElementById('recipe-search') as HTMLInputElement | null;
+  const searchClear = document.getElementById('search-clear') as HTMLButtonElement | null;
+  const recipeCount = document.getElementById('recipe-count');
   const emptyState = document.getElementById('search-empty');
   const btnName = document.getElementById('sort-name');
   const btnPrep = document.getElementById('sort-prep');
@@ -20,18 +22,18 @@ export function initRecipeControls() {
   const allItems = Array.from(list.querySelectorAll<HTMLAnchorElement>('.recipe-item'));
   let prepAsc = true;
   let selectedItem: HTMLAnchorElement | null = null;
-  let hoveredItem: HTMLAnchorElement | null = null;
+  let lastInput: 'pointer' | 'keyboard' = 'keyboard';
+  let lastPointerX = -1;
+  let lastPointerY = -1;
 
   function updateIndicator() {
     if (!indicator) return;
     const target =
       selectedItem && !selectedItem.hidden
         ? selectedItem
-        : hoveredItem && !hoveredItem.hidden
-          ? hoveredItem
-          : document.activeElement === searchInput
-            ? toolbar
-            : null;
+        : document.activeElement === searchInput
+          ? toolbar
+          : null;
 
     if (!target) {
       indicator.style.opacity = '0';
@@ -44,7 +46,11 @@ export function initRecipeControls() {
     indicator.style.opacity = '1';
   }
 
-  function setSelected(item: HTMLAnchorElement | null) {
+  function setSelected(item: HTMLAnchorElement | null, { scroll = true } = {}) {
+    if (selectedItem === item) {
+      updateIndicator();
+      return;
+    }
     if (selectedItem) {
       selectedItem.classList.remove('is-selected');
       selectedItem.removeAttribute('aria-selected');
@@ -61,7 +67,9 @@ export function initRecipeControls() {
       searchInput?.setAttribute('aria-activedescendant', selectedItem.id);
     }
     updateIndicator();
-    selectedItem.scrollIntoView({ block: 'nearest' });
+    if (scroll) {
+      selectedItem.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function sortItems(mode: 'name' | 'prep') {
@@ -93,7 +101,8 @@ export function initRecipeControls() {
 
   function filterItems() {
     if (!searchInput) return;
-    const terms = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const raw = searchInput.value;
+    const terms = raw.trim().toLowerCase().split(/\s+/).filter(Boolean);
     let visibleCount = 0;
 
     for (const item of allItems) {
@@ -103,12 +112,20 @@ export function initRecipeControls() {
       if (matches) visibleCount++;
     }
 
+    if (searchClear) searchClear.hidden = raw.length === 0;
+    if (recipeCount) {
+      const total = Number(recipeCount.dataset.total ?? allItems.length);
+      const noun = total === 1 ? 'recipe' : 'recipes';
+      recipeCount.textContent =
+        terms.length === 0 ? `${total} ${noun}` : `${visibleCount} of ${total} ${noun}`;
+    }
+
     if (selectedItem?.hidden) setSelected(null);
     if (emptyState) emptyState.hidden = visibleCount > 0;
   }
 
   function stepSelection(direction: 1 | -1) {
-    hoveredItem = null;
+    lastInput = 'keyboard';
     const visible = allItems.filter((item) => !item.hidden);
     if (visible.length === 0) return;
 
@@ -127,7 +144,7 @@ export function initRecipeControls() {
         : currentIdx - 1;
 
     if (document.activeElement === searchInput) searchInput?.blur();
-    setSelected(visible[nextIdx]);
+    setSelected(visible[nextIdx], { scroll: true });
   }
 
   function handleKeydown(e: KeyboardEvent) {
@@ -185,22 +202,47 @@ export function initRecipeControls() {
     }
   }
 
-  for (const item of allItems) {
-    item.addEventListener('pointerenter', () => {
-      hoveredItem = item;
-      updateIndicator();
-    });
-  }
-
-  list.addEventListener('pointerleave', () => {
-    hoveredItem = null;
-    updateIndicator();
+  list.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    if (e.clientX === lastPointerX && e.clientY === lastPointerY) return;
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+    const item = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('.recipe-item') ?? null;
+    if (item && !item.hidden) {
+      lastInput = 'pointer';
+      setSelected(item, { scroll: false });
+    }
   });
 
-  searchInput?.addEventListener('focus', updateIndicator);
+  list.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    if (lastInput === 'pointer') {
+      setSelected(null);
+    }
+  });
+
+  list.addEventListener('focusin', (e) => {
+    const item = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('.recipe-item') ?? null;
+    if (item && !item.hidden) {
+      lastInput = 'keyboard';
+      setSelected(item, { scroll: false });
+    }
+  });
+
+  searchInput?.addEventListener('focus', () => {
+    setSelected(null);
+    updateIndicator();
+  });
   searchInput?.addEventListener('blur', updateIndicator);
   searchInput?.addEventListener('input', () => {
     filterItems();
+    updateIndicator();
+  });
+  searchClear?.addEventListener('click', () => {
+    if (!searchInput) return;
+    searchInput.value = '';
+    filterItems();
+    searchInput.focus();
     updateIndicator();
   });
   document.addEventListener('keydown', handleKeydown, { signal });

@@ -1,26 +1,17 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: Sous Vide Duck Confit
-servings: 2
 time: 15m prep, 8-12h cure, 10h sous vide
+servings: 2
 ---
 
 ## Ingredients
 
-- <span data-qty="2">2</span> duck legs
+- <span data-qty="2">2</span>duck legs
 - **Fine salt** - 1% of total meat weight
 - **Coarse black pepper** - to taste
-- <span data-qty="2">2</span> tsp duck fat, butter, or olive oil (split evenly across bags)
-- <span data-qty="0.5">0.5</span> orange (zested)
-
-## Equipment
-
-- Blowtorch
-- Vacuum sealer + <span data-qty="2">2</span> bags
-- Sous vide circulator
-- Oven with grill / broiler
-
----
+- <span data-qty="2">2</span>tsp duck fat, butter, or olive oil (split evenly across bags)
+- <span data-qty="0.5">0.5</span>orange (zested)
 
 ## Method
 

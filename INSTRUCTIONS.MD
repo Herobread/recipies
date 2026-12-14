@@ -26,8 +26,13 @@ servings: 16
 
 * `layout`: Relative path to `RecipeLayout.astro`.
 * `title`: Name of the recipe (rendered in serif display).
-* `time`: Simple string with standard hyphen (`-`), no em-dash (`—`).
-* `servings`: Base integer number. **Must match** the base quantities in the ingredient list.
+* `time`: Short compact durations using `m`/`h` and standard hyphens (`-`), e.g. `15m prep, 20m cook` or `2-10m cook, 5-8m rest` (no `min`, no em-dash `—`).
+* `servings`: Base integer number. **Must match** the base quantities in the ingredient list. Keep frontmatter keys in order: `layout`, `title`, `time`, `servings`.
+
+### Sections:
+* Use `## Ingredients` followed by `## Method`.
+* Do **not** add an `## Equipment` section (mention any needed pan/tool inline in the method steps).
+* `## Serving Suggestion` at the end is optional.
 
 ---
 
@@ -78,7 +83,7 @@ Numbered steps must follow standard Markdown numbered list syntax:
 
 1. **Prep coffee:** Brew the coffee in advance and let it cool completely to room temperature. Mix in balsamic once fully cooled down (will evaporate if too hot).
 
-2. **Zabaglione base:** In a large bowl, beat the yolks on high speed while gradually adding <span data-qty="100">100</span> g sugar until pale, thick, and doubled in volume.
+2. **Zabaglione base:** In a large bowl, beat the yolks on high speed while gradually adding <span data-qty="100">100</span>g sugar until pale, thick, and doubled in volume.
 ```
 
 ### Critical Numbering Rules:
@@ -139,4 +144,6 @@ Use the Markdown blockquote marker `>` for tips, warnings, notes, or source attr
 | **Separators**     | ` - for the meringue`                                         | ` — for the meringue` (no em-dashes)           |
 | **Notes & Source** | `> Tip or source link goes here`                              | Raw `main p` without `>`                       |
 | **Step numbering** | `1.`, `2.`, `3.`, `4.`                                        | Resetting to `1.` after a note                 |
-| **Dividers**       | Let section spacing handle it                                 | Do not add `<hr>` or `---`                     |
+| **Sections**       | `## Ingredients`, `## Method` (optional `## Serving Suggestion`) | Adding `## Equipment`                        |
+| **Time format**    | `15m prep, 20m cook`                                          | `15 min - 20 min` or em-dashes               |
+| **Dividers**       | Let section spacing handle it                                 | Do not add `<hr>` or `---`                   |

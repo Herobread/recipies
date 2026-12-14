@@ -8,9 +8,9 @@ servings: 2
 ## Ingredients
 
 - <span data-qty="500">500</span>g chicken breast
-- <span data-qty="1">1</span> onion
-- <span data-qty="1">1</span> jar (400g) chopped tomatoes
-- <span data-qty="3">3</span> tbsp yoghurt
+- <span data-qty="1">1</span>onion
+- <span data-qty="1">1</span>jar (400g) chopped tomatoes
+- <span data-qty="3">3</span>tbsp yoghurt
 - Ghee - for searing
 - Olive oil - a splash
 - Salt and black pepper - to taste
