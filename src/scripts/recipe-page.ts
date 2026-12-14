@@ -69,9 +69,18 @@ function initServingsScaler() {
   const baseServings = parseFloat(input.dataset.baseServings || '1') || 1;
 
   let resetBtn = document.getElementById('reset-recipe') as HTMLButtonElement | null;
+  let progressEl = document.getElementById('ingredients-progress') as HTMLSpanElement | null;
   const ingredientsHeading = document.querySelector<HTMLHeadingElement>('main h2');
   if (!resetBtn && ingredientsHeading) {
     ingredientsHeading.classList.add('has-section-action');
+    const actions = document.createElement('span');
+    actions.className = 'section-actions';
+
+    progressEl = document.createElement('span');
+    progressEl.id = 'ingredients-progress';
+    progressEl.className = 'ingredients-progress';
+    progressEl.setAttribute('aria-live', 'polite');
+
     resetBtn = document.createElement('button');
     resetBtn.type = 'button';
     resetBtn.id = 'reset-recipe';
@@ -79,7 +88,20 @@ function initServingsScaler() {
     resetBtn.textContent = 'Reset';
     resetBtn.setAttribute('aria-hidden', 'true');
     resetBtn.tabIndex = -1;
-    ingredientsHeading.appendChild(resetBtn);
+
+    actions.append(progressEl, resetBtn);
+    ingredientsHeading.appendChild(actions);
+
+    if (!document.querySelector('.ingredients-note')) {
+      let anchor: Element = ingredientsHeading;
+      while (anchor.nextElementSibling && anchor.nextElementSibling.tagName !== 'H2') {
+        anchor = anchor.nextElementSibling;
+      }
+      const note = document.createElement('p');
+      note.className = 'ingredients-note';
+      note.textContent = 'Stays checked for 2 days.';
+      anchor.insertAdjacentElement('afterend', note);
+    }
   }
 
   qtyElements.forEach((el) => {
@@ -88,31 +110,58 @@ function initServingsScaler() {
     }
   });
 
-  function updateQuantities(target: number, anchorEl?: HTMLElement) {
+  let scaleFlashTimer: number | null = null;
+
+  function updateQuantities(target: number, anchorEl?: HTMLElement, flash = false) {
     if (isNaN(target) || target <= 0) return;
     const factor = target / baseServings;
+    const changed: HTMLElement[] = [];
 
     qtyElements.forEach((el) => {
       el.classList.toggle('is-anchor', el === anchorEl);
       if (el === anchorEl) return;
       const base = parseFloat(el.dataset.baseQty || '0');
       if (!isNaN(base)) {
-        const scaled = base * factor;
-        el.innerText = (Math.round(scaled * 100) / 100).toString();
+        const nextText = (Math.round(base * factor * 100) / 100).toString();
+        if (el.innerText !== nextText) {
+          el.innerText = nextText;
+          changed.push(el);
+        }
       }
     });
+
+    if (flash && changed.length > 0) {
+      if (scaleFlashTimer !== null) window.clearTimeout(scaleFlashTimer);
+      changed.forEach((el) => el.classList.add('is-scaled'));
+      scaleFlashTimer = window.setTimeout(() => {
+        qtyElements.forEach((el) => el.classList.remove('is-scaled'));
+        scaleFlashTimer = null;
+      }, 360);
+    }
   }
 
   function syncResetButton() {
-    if (!resetBtn) return;
     const currentServings = parseFloat(input!.value) || baseServings;
-    const anyChecked =
-      Array.from(items).some((li) => li.classList.contains('is-done')) ||
-      Array.from(choiceGroups).some((g) => g.classList.contains('is-done'));
-    const isDirty = anyChecked || currentServings !== baseServings || activeStep !== 0;
-    resetBtn.classList.toggle('is-visible', isDirty);
-    resetBtn.setAttribute('aria-hidden', String(!isDirty));
-    resetBtn.tabIndex = isDirty ? 0 : -1;
+    const checkedCount =
+      Array.from(items).filter((li) => li.classList.contains('is-done')).length +
+      Array.from(choiceGroups).filter((g) => g.classList.contains('is-done')).length;
+    const totalCount = items.length + choiceGroups.length;
+
+    if (progressEl) {
+      if (checkedCount > 0 && totalCount > 0) {
+        progressEl.textContent = `${checkedCount}/${totalCount}`;
+        progressEl.classList.add('is-visible');
+      } else {
+        progressEl.classList.remove('is-visible');
+      }
+    }
+
+    if (resetBtn) {
+      const isDirty = checkedCount > 0 || currentServings !== baseServings || activeStep !== 0;
+      resetBtn.classList.toggle('is-visible', isDirty);
+      resetBtn.setAttribute('aria-hidden', String(!isDirty));
+      resetBtn.tabIndex = isDirty ? 0 : -1;
+    }
   }
 
   function persist() {
@@ -256,22 +305,31 @@ function initServingsScaler() {
   btnDec?.addEventListener('click', () => {
     const current = Math.max(1, (parseInt(input.value, 10) || baseServings) - 1);
     input.value = current.toString();
-    updateQuantities(current);
+    updateQuantities(current, undefined, true);
     persist();
   });
 
   btnInc?.addEventListener('click', () => {
     const current = Math.min(99, (parseInt(input.value, 10) || baseServings) + 1);
     input.value = current.toString();
-    updateQuantities(current);
+    updateQuantities(current, undefined, true);
     persist();
   });
 
+  input.addEventListener('input', () => {
+    const val = parseFloat(input.value);
+    if (!isNaN(val) && val >= 1 && val <= 99) {
+      updateQuantities(val, undefined, true);
+      persist();
+    }
+  });
+
   input.addEventListener('change', () => {
-    let val = parseInt(input.value, 10);
+    let val = parseFloat(input.value);
     if (isNaN(val) || val < 1) val = 1;
+    if (val > 99) val = 99;
     input.value = val.toString();
-    updateQuantities(val);
+    updateQuantities(val, undefined, true);
     persist();
   });
 
@@ -410,7 +468,7 @@ function initFullscreen() {
 
 function extractCleanText(el: Element): string {
   const clone = el.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll('.step-marker, .reset-btn').forEach((m) => m.remove());
+  clone.querySelectorAll('.step-marker, .section-actions, .reset-btn').forEach((m) => m.remove());
   clone.querySelectorAll<HTMLElement>('[data-qty]').forEach((qty) => {
     qty.after(document.createTextNode(' '));
   });
@@ -485,7 +543,7 @@ function serializeRecipe(): string {
         lines.push('');
         quoteLines.forEach((q) => lines.push(`> ${q}`));
       }
-    } else if (tag === 'P') {
+    } else if (tag === 'P' && !child.classList.contains('ingredients-note')) {
       const text = extractCleanText(child);
       if (text) lines.push('', text);
     }

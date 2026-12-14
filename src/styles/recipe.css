@@ -154,6 +154,40 @@ h2.has-section-action {
   gap: 1rem;
 }
 
+main > p.ingredients-note {
+  margin: -0.65rem 0 0 var(--content-indent);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.section-actions {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.ingredients-progress {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translateY(2px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s var(--ease-out);
+}
+
+.ingredients-progress.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .reset-btn {
   letter-spacing: -0.012em;
   opacity: 0;
@@ -172,6 +206,7 @@ h2.has-section-action {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ingredients-progress,
   .reset-btn {
     transition: none;
     transform: none;
@@ -270,19 +305,32 @@ ul li.is-done .item-content {
   margin-right: 0.25rem;
   padding-bottom: 1px;
   border-bottom: 1px dotted var(--border-control);
+  border-radius: var(--radius-xs);
   cursor: text;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.3s ease, background-color 0.15s ease;
 }
 
-[data-qty]:hover,
+[data-qty]:hover {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+[data-qty].is-scaled {
+  color: var(--accent);
+}
+
 [data-qty].is-anchor {
   border-bottom-color: var(--accent);
   color: var(--accent);
+  background: var(--surface-tint);
+  padding: 0.04rem 0.26rem 1px;
+  margin-left: -0.26rem;
 }
 
 ul li.is-done [data-qty] {
   color: inherit;
   border-bottom-color: transparent;
+  background: transparent;
 }
 
 .qty-edit-input {
@@ -461,7 +509,9 @@ hr {
   header nav,
   .step-btn,
   .step-marker,
+  .section-actions,
   .reset-btn,
+  .ingredients-note,
   .timer-dock {
     display: none !important;
   }

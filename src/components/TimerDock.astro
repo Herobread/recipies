@@ -41,6 +41,32 @@
     font-weight: 500;
   }
 
+  [data-timer].is-active::before,
+  .timer-link.is-active::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 0.35em;
+    vertical-align: 0.14em;
+  }
+
+  @keyframes timer-dot-pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  [data-timer].is-running::before,
+  .timer-link.is-running::before {
+    animation: timer-dot-pulse 1.8s ease-in-out infinite;
+  }
+
   .timer-dock {
     position: fixed;
     left: 50%;
@@ -524,6 +550,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    [data-timer].is-running::before,
+    .timer-link.is-running::before,
     .timer-dock,
     .timer-dock-inner,
     .timer-row,
@@ -696,10 +724,12 @@
     }
 
     function syncTriggerHighlights() {
-      const labels = new Set(timers.map((t) => t.label));
+      const byLabel = new Map(timers.map((t) => [t.label, t]));
       document.querySelectorAll<HTMLElement>('[data-timer]').forEach((el) => {
         const lbl = el.dataset.label || 'Timer';
-        el.classList.toggle('is-active', labels.has(lbl));
+        const match = byLabel.get(lbl);
+        el.classList.toggle('is-active', Boolean(match));
+        el.classList.toggle('is-running', Boolean(match?.running && !match.done));
       });
     }
 
