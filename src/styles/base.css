@@ -4,8 +4,8 @@
   --bg: #FAF9F6;
   --bg-elevated: rgba(250, 249, 246, 0.94);
   --surface-subtle: #F2EFE9;
-  --surface-tint: rgba(180, 79, 55, 0.06);
-  --selection-bg: rgba(180, 79, 55, 0.18);
+  --surface-tint: rgba(110, 71, 43, 0.065);
+  --selection-bg: rgba(110, 71, 43, 0.16);
 
   --text-primary: #181715;
   --text-secondary: #3A3732;
@@ -15,7 +15,7 @@
   --border-control: #CDC6BB;
   --border-subtle: #DCD6CD;
 
-  --accent: #B44F37;
+  --accent: #6E472B;
   --accent-contrast: #FAF9F6;
 
   --font-serif: 'Fraunces', Georgia, serif;
@@ -34,8 +34,8 @@
   --bg: #151412;
   --bg-elevated: rgba(21, 20, 18, 0.94);
   --surface-subtle: #201E1B;
-  --surface-tint: rgba(224, 122, 95, 0.11);
-  --selection-bg: rgba(224, 122, 95, 0.28);
+  --surface-tint: rgba(204, 160, 117, 0.11);
+  --selection-bg: rgba(204, 160, 117, 0.26);
 
   --text-primary: #F2EFE9;
   --text-secondary: #CFC9BF;
@@ -45,7 +45,7 @@
   --border-control: #45403A;
   --border-subtle: #35312C;
 
-  --accent: #E07A5F;
+  --accent: #CCA075;
   --accent-contrast: #151412;
 }
 
@@ -56,7 +56,8 @@
     --bg: #151412;
     --bg-elevated: rgba(21, 20, 18, 0.94);
     --surface-subtle: #201E1B;
-    --surface-tint: rgba(224, 122, 95, 0.11);
+    --surface-tint: rgba(204, 160, 117, 0.11);
+    --selection-bg: rgba(204, 160, 117, 0.26);
 
     --text-primary: #F2EFE9;
     --text-secondary: #CFC9BF;
@@ -66,7 +67,7 @@
     --border-control: #45403A;
     --border-subtle: #35312C;
 
-    --accent: #E07A5F;
+    --accent: #CCA075;
     --accent-contrast: #151412;
   }
 }
