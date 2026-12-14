@@ -22,7 +22,7 @@ header nav {
   gap: 0.35rem;
   padding: 0.25rem 0.15rem 0.25rem 0;
   border-radius: var(--radius-xs);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 450;
   color: var(--text-muted);
   text-decoration: none;
@@ -60,7 +60,7 @@ h1 {
 .time-pill {
   display: inline-flex;
   align-items: center;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 450;
   color: var(--text-muted);
   letter-spacing: 0.01em;
@@ -140,7 +140,7 @@ h1 {
 #main-content h2 {
   font-family: var(--font-serif);
   font-optical-sizing: auto;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 350;
   letter-spacing: -0.015em;
   color: var(--text-primary);
@@ -249,7 +249,7 @@ ul li {
   display: block;
   padding: 0.38rem 0 0.38rem var(--content-indent);
   color: var(--text-secondary);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.55;
   border-radius: var(--radius-xs);
   cursor: pointer;
@@ -262,7 +262,7 @@ ul li::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.56rem;
+  top: 0.62rem;
   width: 14px;
   height: 14px;
   border: 1px solid var(--border-control);
@@ -285,7 +285,7 @@ ul li.is-done::after {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.56rem;
+  top: 0.62rem;
   width: 14px;
   height: 14px;
   background-color: var(--bg);
@@ -381,9 +381,9 @@ ol li {
   position: relative;
   display: block;
   padding: 0 0 0 var(--content-indent);
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.2rem;
   color: var(--text-secondary);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.68;
 }
 
@@ -396,7 +396,7 @@ ol li::before {
   width: var(--content-indent);
   color: var(--text-muted);
   font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 450;
   font-variant-numeric: tabular-nums lining-nums;
   line-height: 1.68;
@@ -455,7 +455,7 @@ blockquote {
   border-left: 1.5px solid var(--border-hairline);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.9125rem;
+  font-size: 0.95rem;
   line-height: 1.62;
   transition: border-color 0.2s ease;
 }
@@ -480,7 +480,7 @@ blockquote p + p {
 main > p {
   margin: 1.25rem 0 1.25rem var(--content-indent);
   color: var(--text-secondary);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.68;
 }
 

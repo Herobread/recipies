@@ -94,7 +94,7 @@ body {
   margin: 0 auto;
   padding: 2.75rem 1.5rem calc(4.5rem + env(safe-area-inset-bottom));
   line-height: 1.66;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   letter-spacing: -0.012em;
 }
 
@@ -128,7 +128,7 @@ body {
   border-radius: var(--radius-xs);
   padding: 0.25rem 0.15rem;
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 450;
   color: var(--text-muted);
   cursor: pointer;
