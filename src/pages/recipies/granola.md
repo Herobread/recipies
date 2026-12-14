@@ -29,7 +29,7 @@ servings: 8
 4. **Bake:** Spread the granola in an even, slightly compact layer on the prepared baking sheet. Bake at 150°C fan for around 30 minutes, until golden brown.
    > *Note:* If you want large clusters, avoid stirring during baking.
 
-5. **Cool completely:** Remove from the oven and allow to cool completely on the tray without disturbing it—the granola will crisp up as it cools. Once cooled, break into clusters and store in an airtight container.
+5. **Cool completely:** Remove from the oven and allow to cool completely on the tray without disturbing it; the granola will crisp up as it cools. Once cooled, break into clusters and store in an airtight container.
 
 ## Serving Suggestion
 

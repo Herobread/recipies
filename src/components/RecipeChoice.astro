@@ -315,7 +315,7 @@
         if (hint) {
           const hintEl = document.createElement('span');
           hintEl.className = 'rc-hint';
-          hintEl.textContent = label ? `— ${hint}` : hint;
+          hintEl.textContent = label ? `(${hint})` : hint;
           header.appendChild(hintEl);
         }
 

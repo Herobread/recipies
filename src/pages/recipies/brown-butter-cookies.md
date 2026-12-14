@@ -29,7 +29,7 @@ servings: 16
 
 3. **Whisk sugars and cooled brown butter:** In a large bowl, mix the <span data-qty="115">115</span>g white caster sugar, <span data-qty="175">175</span>g dark brown soft sugar (breaking up any clumps first), <span data-qty="1.5">1.5</span> tsp instant espresso powder, and <span data-qty="1.5">1.5</span> tsp vanilla extract. Pour in the cooled brown butter (20–24°C) and whisk vigorously for 1-2 minutes until smooth and glossy.
 
-> Butter temp matters: above ~30°C it will dissolve the sugar, make the dough greasy, and risk scrambling the eggs (cool it faster by setting the jug in cold water and stirring). Below ~18°C it starts to solidify—if it sets up, give it a 5-second burst in the microwave or sit the jug in warm water for 30 seconds until liquid again.
+> Butter temp matters: above ~30°C it will dissolve the sugar, make the dough greasy, and risk scrambling the eggs (cool it faster by setting the jug in cold water and stirring). Below ~18°C it starts to solidify; if it sets up, give it a 5-second burst in the microwave or sit the jug in warm water for 30 seconds until liquid again.
 
 4. **Add the eggs:** Add the <span data-qty="1">1</span> whole egg and <span data-qty="1">1</span> extra yolk. Whisk well for another minute until the mixture turns pale, thick, and creamy.
 
