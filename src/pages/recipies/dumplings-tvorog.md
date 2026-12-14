@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: Savory Curd Cheese & Poppy Seed Varenyky
+category: Mains
 time: 45m prep, 30m rest, 5m cook
 servings: 9
 ---

@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: Swedish Cinnamon Buns (Kanelbullar)
+category: Desserts
 time: 30m prep, 1h rise, 8m bake
 servings: 20
 ---

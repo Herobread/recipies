@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: Tiramisu
+category: Desserts
 time: 45m prep, 6-48h chill
 servings: 16
 ---

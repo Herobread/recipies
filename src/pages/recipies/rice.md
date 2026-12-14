@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: Rice
+category: Sides
 time: 5m prep, 15m cook
 servings: 2
 ---

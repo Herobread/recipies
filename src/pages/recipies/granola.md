@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: Chunky & Crispy Honey Granola
+category: Breakfast
 time: 10m prep, 30m bake
 servings: 8
 ---

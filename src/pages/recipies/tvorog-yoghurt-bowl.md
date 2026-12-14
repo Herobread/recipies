@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: Savory Tvorog & Yogurt Bowl
+category: Breakfast
 time: 5m prep
 servings: 1
 ---

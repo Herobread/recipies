@@ -1,48 +1,62 @@
 let activeController: AbortController | null = null;
 
-/** Initialize search filtering, prep-time sorting, and keyboard navigation on the recipe index. */
+/** Initialize search filtering and 2D keyboard/mouse navigation on the recipe index. */
 export function initRecipeControls() {
+  const indexBody = document.getElementById('index-body');
   const list = document.getElementById('recipe-index');
-  const toolbar = document.getElementById('toolbar');
   const indicator = document.getElementById('selection-indicator');
+  const searchWrap = document.getElementById('search-wrap');
+  const searchToggle = document.getElementById('search-toggle') as HTMLButtonElement | null;
   const searchInput = document.getElementById('recipe-search') as HTMLInputElement | null;
   const searchClear = document.getElementById('search-clear') as HTMLButtonElement | null;
-  const recipeCount = document.getElementById('recipe-count');
   const emptyState = document.getElementById('search-empty');
-  const btnName = document.getElementById('sort-name');
-  const btnPrep = document.getElementById('sort-prep');
-  const prepDir = btnPrep?.querySelector('.sort-dir');
-  if (!list || !btnName || !btnPrep || list.dataset.bound === 'true') return;
+  if (!indexBody || !list || list.dataset.bound === 'true') return;
   list.dataset.bound = 'true';
+
+  function openSearch({ select = false } = {}) {
+    if (!searchWrap || !searchInput) return;
+    searchWrap.classList.add('is-open');
+    searchInput.tabIndex = 0;
+    searchInput.focus();
+    if (select) searchInput.select();
+  }
+
+  function closeSearchIfEmpty() {
+    if (!searchWrap || !searchInput) return;
+    if (searchInput.value.trim().length > 0) return;
+    searchWrap.classList.remove('is-open');
+    searchInput.tabIndex = -1;
+  }
 
   activeController?.abort();
   activeController = new AbortController();
   const { signal } = activeController;
 
+  const sections = Array.from(list.querySelectorAll<HTMLElement>('.menu-section'));
   const allItems = Array.from(list.querySelectorAll<HTMLAnchorElement>('.recipe-item'));
-  let prepAsc = true;
+
   let selectedItem: HTMLAnchorElement | null = null;
   let lastInput: 'pointer' | 'keyboard' = 'keyboard';
   let lastPointerX = -1;
   let lastPointerY = -1;
 
   function updateIndicator() {
-    if (!indicator) return;
-    const target =
-      selectedItem && !selectedItem.hidden
-        ? selectedItem
-        : document.activeElement === searchInput
-          ? toolbar
-          : null;
+    if (!indicator || !indexBody) return;
+    const target = selectedItem && !selectedItem.hidden ? selectedItem : null;
 
     if (!target) {
       indicator.style.opacity = '0';
       return;
     }
 
-    const top = target === toolbar ? target.offsetTop : (list?.offsetTop ?? 0) + target.offsetTop;
-    indicator.style.transform = `translateY(${top}px)`;
-    indicator.style.height = `${target.offsetHeight}px`;
+    const padX = 12;
+    const bodyRect = indexBody.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const left = targetRect.left - bodyRect.left - padX;
+    const top = targetRect.top - bodyRect.top;
+    indicator.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    indicator.style.width = `${targetRect.width + padX * 2}px`;
+    indicator.style.height = `${targetRect.height}px`;
     indicator.style.opacity = '1';
   }
 
@@ -72,33 +86,6 @@ export function initRecipeControls() {
     }
   }
 
-  function sortItems(mode: 'name' | 'prep') {
-    if (!list || !btnName || !btnPrep) return;
-
-    allItems.sort((a, b) => {
-      const indexA = Number(a.dataset.index ?? 0);
-      const indexB = Number(b.dataset.index ?? 0);
-      if (mode === 'name') return indexA - indexB;
-
-      const prepA = Number(a.dataset.prepMinutes ?? Number.MAX_SAFE_INTEGER);
-      const prepB = Number(b.dataset.prepMinutes ?? Number.MAX_SAFE_INTEGER);
-      if (prepA !== prepB) return prepAsc ? prepA - prepB : prepB - prepA;
-      return indexA - indexB;
-    });
-
-    for (const item of allItems) list.appendChild(item);
-    if (emptyState) list.appendChild(emptyState);
-    if (selectedItem && !selectedItem.hidden) {
-      updateIndicator();
-      selectedItem.scrollIntoView({ block: 'nearest' });
-    }
-
-    const isPrep = mode === 'prep';
-    btnName.setAttribute('aria-pressed', String(!isPrep));
-    btnPrep.setAttribute('aria-pressed', String(isPrep));
-    if (prepDir) prepDir.textContent = prepAsc ? '↑' : '↓';
-  }
-
   function filterItems() {
     if (!searchInput) return;
     const raw = searchInput.value;
@@ -112,39 +99,72 @@ export function initRecipeControls() {
       if (matches) visibleCount++;
     }
 
-    if (searchClear) searchClear.hidden = raw.length === 0;
-    if (recipeCount) {
-      const total = Number(recipeCount.dataset.total ?? allItems.length);
-      const noun = total === 1 ? 'recipe' : 'recipes';
-      recipeCount.textContent =
-        terms.length === 0 ? `${total} ${noun}` : `${visibleCount} of ${total} ${noun}`;
-    }
+    sections.forEach((section) => {
+      const hasVisible = Array.from(section.querySelectorAll<HTMLAnchorElement>('.recipe-item')).some(
+        (item) => !item.hidden
+      );
+      section.hidden = !hasVisible;
+    });
 
+    if (searchClear) searchClear.hidden = raw.length === 0;
     if (selectedItem?.hidden) setSelected(null);
     if (emptyState) emptyState.hidden = visibleCount > 0;
   }
 
-  function stepSelection(direction: 1 | -1) {
+  function stepSelection(direction: 'up' | 'down' | 'left' | 'right') {
     lastInput = 'keyboard';
     const visible = allItems.filter((item) => !item.hidden);
     if (visible.length === 0) return;
 
-    const currentIdx = selectedItem ? visible.indexOf(selectedItem) : -1;
-    if (direction === -1 && currentIdx <= 0) {
-      setSelected(null);
-      searchInput?.focus();
+    if (!selectedItem || selectedItem.hidden) {
+      if (direction === 'down' || direction === 'right') {
+        if (document.activeElement === searchInput) searchInput?.blur();
+        setSelected(visible[0], { scroll: true });
+      }
       return;
     }
 
-    const nextIdx =
-      direction === 1
-        ? currentIdx < visible.length - 1
-          ? currentIdx + 1
-          : 0
-        : currentIdx - 1;
+    const cur = selectedItem.getBoundingClientRect();
+    const candidates = visible
+      .filter((item) => item !== selectedItem)
+      .map((item) => ({ item, rect: item.getBoundingClientRect() }));
+
+    if (direction === 'left' || direction === 'right') {
+      const sameRow = candidates.filter(({ rect }) => {
+        if (Math.abs(rect.top - cur.top) >= 16) return false;
+        return direction === 'right' ? rect.left > cur.left + 10 : rect.left < cur.left - 10;
+      });
+      if (sameRow.length === 0) return;
+      sameRow.sort((a, b) => Math.abs(a.rect.left - cur.left) - Math.abs(b.rect.left - cur.left));
+      setSelected(sameRow[0].item, { scroll: true });
+      return;
+    }
+
+    const vertical = candidates.filter(({ rect }) =>
+      direction === 'down' ? rect.top > cur.top + 10 : rect.top < cur.top - 10
+    );
+
+    if (vertical.length === 0) {
+      if (direction === 'up') {
+        setSelected(null);
+        openSearch();
+      } else {
+        setSelected(visible[0], { scroll: true });
+      }
+      return;
+    }
+
+    const minDy = Math.min(
+      ...vertical.map(({ rect }) => (direction === 'down' ? rect.top - cur.top : cur.top - rect.top))
+    );
+    const nearestRow = vertical.filter(({ rect }) => {
+      const dy = direction === 'down' ? rect.top - cur.top : cur.top - rect.top;
+      return Math.abs(dy - minDy) <= 16;
+    });
+    nearestRow.sort((a, b) => Math.abs(a.rect.left - cur.left) - Math.abs(b.rect.left - cur.left));
 
     if (document.activeElement === searchInput) searchInput?.blur();
-    setSelected(visible[nextIdx], { scroll: true });
+    setSelected(nearestRow[0].item, { scroll: true });
   }
 
   function handleKeydown(e: KeyboardEvent) {
@@ -152,8 +172,7 @@ export function initRecipeControls() {
 
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      searchInput?.focus();
-      searchInput?.select();
+      openSearch({ select: true });
       return;
     }
 
@@ -167,13 +186,19 @@ export function initRecipeControls() {
 
     if (e.key === '/' && !isEditable) {
       e.preventDefault();
-      searchInput?.focus();
+      openSearch();
       return;
     }
 
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      stepSelection(e.key === 'ArrowDown' ? 1 : -1);
+      stepSelection(e.key === 'ArrowDown' ? 'down' : 'up');
+      return;
+    }
+
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !isEditable && selectedItem) {
+      e.preventDefault();
+      stepSelection(e.key === 'ArrowRight' ? 'right' : 'left');
       return;
     }
 
@@ -197,6 +222,7 @@ export function initRecipeControls() {
       } else if (document.activeElement === searchInput) {
         e.preventDefault();
         searchInput.blur();
+        closeSearchIfEmpty();
       }
       return;
     }
@@ -229,11 +255,22 @@ export function initRecipeControls() {
     }
   });
 
+  searchToggle?.addEventListener('click', () => {
+    openSearch();
+  });
+
   searchInput?.addEventListener('focus', () => {
     setSelected(null);
     updateIndicator();
   });
-  searchInput?.addEventListener('blur', updateIndicator);
+  searchInput?.addEventListener('blur', () => {
+    window.requestAnimationFrame(() => {
+      if (document.activeElement !== searchClear) {
+        closeSearchIfEmpty();
+      }
+      updateIndicator();
+    });
+  });
   searchInput?.addEventListener('input', () => {
     filterItems();
     updateIndicator();
@@ -255,16 +292,6 @@ export function initRecipeControls() {
     },
     { once: true, signal }
   );
-
-  btnName.addEventListener('click', () => {
-    prepAsc = true;
-    sortItems('name');
-  });
-
-  btnPrep.addEventListener('click', () => {
-    prepAsc = btnPrep.getAttribute('aria-pressed') === 'true' ? !prepAsc : true;
-    sortItems('prep');
-  });
 
   try {
     const lastUrl = sessionStorage.getItem('last-recipe-url');

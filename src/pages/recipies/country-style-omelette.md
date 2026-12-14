@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: Country-Style Omelette
+category: Breakfast
 time: 5m prep, 5m cook
 servings: 1
 ---

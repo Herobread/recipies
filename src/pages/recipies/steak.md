@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: High-Heat Pan Seared Steak
+category: Mains
 time: 2-10m cook, 5-8m rest
 servings: 1
 ---

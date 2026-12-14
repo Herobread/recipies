@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: Ofelle di Parona
+category: Desserts
 time: 30m prep, 45m chill, 20m bake
 servings: 6
 ---

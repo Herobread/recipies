@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: Tomato Mince Pasta
+category: Mains
 time: 10m prep, 25m cook
 servings: 2
 ---

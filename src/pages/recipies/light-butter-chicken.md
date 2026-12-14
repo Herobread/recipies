@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
 title: Light Butter Chicken
+category: Mains
 time: 10m prep, 20m cook
 servings: 2
 ---

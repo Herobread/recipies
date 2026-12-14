@@ -3,98 +3,119 @@ import BaseHead from '../components/BaseHead.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import TimerDock from '../components/TimerDock.astro';
 import '../styles/index.css';
-import { extractSearchText, parsePrepMinutes, titleTransitionName } from '../utils/recipes';
+import { extractSearchText, titleTransitionName } from '../utils/recipes';
 
 interface RecipeFrontmatter {
   title: string;
+  category?: string;
   servings?: number | string;
   time?: string;
   description?: string;
 }
 
+const MENU_ORDER = ['Breakfast', 'Mains', 'Sides', 'Desserts'];
+
 const recipes = await Astro.glob<RecipeFrontmatter>('./recipies/*.md');
-const sortedRecipes = [...recipes].sort((a, b) =>
-  a.frontmatter.title.localeCompare(b.frontmatter.title)
-);
+const byCategory = new Map<string, typeof recipes>();
+
+for (const recipe of recipes) {
+  const category = recipe.frontmatter.category?.trim() || 'Other';
+  const group = byCategory.get(category) ?? [];
+  group.push(recipe);
+  byCategory.set(category, group);
+}
+
+const orderedCategories = Array.from(byCategory.keys()).sort((a, b) => {
+  const idxA = MENU_ORDER.indexOf(a);
+  const idxB = MENU_ORDER.indexOf(b);
+  if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+  if (idxA !== -1) return -1;
+  if (idxB !== -1) return 1;
+  if (a === 'Other') return 1;
+  if (b === 'Other') return -1;
+  return a.localeCompare(b);
+});
+
+let globalIndex = 0;
+const menuSections = orderedCategories.map((name) => ({
+  name,
+  items: (byCategory.get(name) ?? [])
+    .sort((a, b) => a.frontmatter.title.localeCompare(b.frontmatter.title))
+    .map((recipe) => ({
+      recipe,
+      index: globalIndex++,
+    })),
+}));
 ---
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead title="Kitchen" />
+    <BaseHead title="Home Kitchen" />
   </head>
-  <body>
+  <body class="page-index">
     <div class="index-shell" id="index-shell">
       <header class="index-header">
-        <h1 class="site-title">Kitchen</h1>
-        <div class="index-header-meta">
-          <span
-            class="recipe-count"
-            id="recipe-count"
-            data-total={sortedRecipes.length}
-            aria-live="polite"
-          >
-            {sortedRecipes.length} {sortedRecipes.length === 1 ? 'recipe' : 'recipes'}
-          </span>
-          <span class="meta-sep" aria-hidden="true">/</span>
+        <h1 class="site-title">Home Kitchen</h1>
+        <div class="header-actions">
+          <div class="search-wrap" id="search-wrap">
+            <button type="button" class="action-btn search-toggle" id="search-toggle">Search</button>
+            <div class="search-field" id="search-field">
+              <input
+                type="search"
+                id="recipe-search"
+                class="search-input"
+                placeholder="Search recipes..."
+                aria-label="Search recipes"
+                autocomplete="off"
+                tabindex="-1"
+              />
+              <button
+                type="button"
+                id="search-clear"
+                class="search-clear"
+                aria-label="Clear search"
+                hidden
+              >
+                ×
+              </button>
+            </div>
+          </div>
           <ThemeToggle />
         </div>
       </header>
 
-      <div class="index-body">
+      <div class="index-body" id="index-body">
         <span class="selection-indicator" id="selection-indicator" aria-hidden="true"></span>
 
-        <div class="toolbar" id="toolbar">
-          <div class="search-field">
-            <input
-              type="search"
-              id="recipe-search"
-              class="search-input"
-              placeholder="Search recipes or ingredients..."
-              aria-label="Search recipes"
-              autocomplete="off"
-            />
-            <button
-              type="button"
-              id="search-clear"
-              class="search-clear"
-              aria-label="Clear search"
-              hidden
-            >
-              ×
-            </button>
-          </div>
-          <div class="sort-controls" role="group" aria-label="Sort recipes">
-            <button type="button" class="sort-btn" id="sort-name" aria-pressed="true">Name</button>
-            <span class="sort-sep" aria-hidden="true">/</span>
-            <button type="button" class="sort-btn" id="sort-prep" aria-pressed="false">
-              Prep<span class="sort-dir" aria-hidden="true">↑</span>
-            </button>
-          </div>
-        </div>
-
         <main class="recipe-index" id="recipe-index">
-          {sortedRecipes.length === 0 ? (
+          {recipes.length === 0 ? (
             <p class="empty-state">No recipes found.</p>
           ) : (
             <>
-              {sortedRecipes.map((r, index) => (
-                <a
-                  href={r.url}
-                  id={`recipe-item-${index}`}
-                  class="recipe-item"
-                  data-index={index}
-                  data-search={extractSearchText(r)}
-                  data-prep-minutes={parsePrepMinutes(r.frontmatter.time)}
-                >
-                  <span class="recipe-title" transition:name={titleTransitionName(r.frontmatter.title)}>
-                    {r.frontmatter.title}
-                  </span>
-                  {r.frontmatter.time && (
-                    <span class="recipe-details">
-                      <span class="recipe-time">{r.frontmatter.time}</span>
-                    </span>
-                  )}
-                </a>
+              {menuSections.map((section) => (
+                <section class="menu-section" data-category={section.name}>
+                  <h2 class="menu-heading">{section.name}</h2>
+                  <div class="menu-grid" data-category-grid={section.name}>
+                    {section.items.map(({ recipe, index }) => (
+                      <a
+                        href={recipe.url}
+                        id={`recipe-item-${index}`}
+                        class="recipe-item"
+                        data-index={index}
+                        data-search={`${section.name.toLowerCase()} ${extractSearchText(recipe)}`}
+                      >
+                        <span class="recipe-title" transition:name={titleTransitionName(recipe.frontmatter.title)}>
+                          {recipe.frontmatter.title}
+                        </span>
+                        {recipe.frontmatter.time && (
+                          <span class="recipe-details">
+                            <span class="recipe-time">{recipe.frontmatter.time}</span>
+                          </span>
+                        )}
+                      </a>
+                    ))}
+                  </div>
+                </section>
               ))}
               <p class="empty-state" id="search-empty" hidden>No matching recipes.</p>
             </>

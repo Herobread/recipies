@@ -137,7 +137,7 @@ h1 {
 }
 
 /* Headings */
-h2 {
+#main-content h2 {
   font-family: var(--font-serif);
   font-optical-sizing: auto;
   font-size: 1.3rem;
@@ -147,7 +147,7 @@ h2 {
   margin: 2.5rem 0 0.95rem;
 }
 
-h2.has-section-action {
+#main-content h2.has-section-action {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -227,7 +227,7 @@ main > p.ingredients-note {
   }
 }
 
-h3 {
+#main-content h3 {
   font-family: var(--font-serif);
   font-size: 1.05rem;
   font-weight: 400;
