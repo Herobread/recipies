@@ -236,3 +236,13 @@
   padding: 2.25rem 0;
   color: var(--text-muted);
 }
+
+.index-footer {
+  margin-top: 3.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-hairline);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--text-muted);
+}
