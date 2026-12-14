@@ -69,7 +69,10 @@ function initServingsScaler() {
   const baseServings = parseFloat(input.dataset.baseServings || '1') || 1;
 
   let resetBtn = document.getElementById('reset-recipe') as HTMLButtonElement | null;
+  let copyListBtn = document.getElementById('copy-ingredients') as HTMLButtonElement | null;
   let progressEl = document.getElementById('ingredients-progress') as HTMLSpanElement | null;
+  let resetSlot: HTMLSpanElement | null = null;
+  let copySlot: HTMLSpanElement | null = null;
   const ingredientsHeading = document.querySelector<HTMLHeadingElement>('main h2');
   if (!resetBtn && ingredientsHeading) {
     ingredientsHeading.classList.add('has-section-action');
@@ -81,6 +84,8 @@ function initServingsScaler() {
     progressEl.className = 'ingredients-progress';
     progressEl.setAttribute('aria-live', 'polite');
 
+    resetSlot = document.createElement('span');
+    resetSlot.className = 'action-slot';
     resetBtn = document.createElement('button');
     resetBtn.type = 'button';
     resetBtn.id = 'reset-recipe';
@@ -88,8 +93,18 @@ function initServingsScaler() {
     resetBtn.textContent = 'Reset';
     resetBtn.setAttribute('aria-hidden', 'true');
     resetBtn.tabIndex = -1;
+    resetSlot.appendChild(resetBtn);
 
-    actions.append(progressEl, resetBtn);
+    copySlot = document.createElement('span');
+    copySlot.className = 'action-slot is-visible';
+    copyListBtn = document.createElement('button');
+    copyListBtn.type = 'button';
+    copyListBtn.id = 'copy-ingredients';
+    copyListBtn.className = 'action-btn copy-list-btn';
+    copyListBtn.textContent = 'Copy list';
+    copySlot.appendChild(copyListBtn);
+
+    actions.append(progressEl, resetSlot, copySlot);
     ingredientsHeading.appendChild(actions);
 
     if (!document.querySelector('.ingredients-note')) {
@@ -156,9 +171,22 @@ function initServingsScaler() {
       }
     }
 
+    if (copyListBtn) {
+      const hasIngredients = totalCount > 0;
+      const isPartial = checkedCount > 0 && checkedCount < totalCount;
+      copySlot?.classList.toggle('is-visible', hasIngredients);
+      copyListBtn.setAttribute('aria-hidden', String(!hasIngredients));
+      copyListBtn.tabIndex = hasIngredients ? 0 : -1;
+      const idleLabel = isPartial ? 'Copy missing' : 'Copy list';
+      copyListBtn.dataset.idleLabel = idleLabel;
+      if (copyListBtn.dataset.flashing !== 'true') {
+        copyListBtn.textContent = idleLabel;
+      }
+    }
+
     if (resetBtn) {
       const isDirty = checkedCount > 0 || currentServings !== baseServings || activeStep !== 0;
-      resetBtn.classList.toggle('is-visible', isDirty);
+      resetSlot?.classList.toggle('is-visible', isDirty);
       resetBtn.setAttribute('aria-hidden', String(!isDirty));
       resetBtn.tabIndex = isDirty ? 0 : -1;
     }
@@ -339,6 +367,19 @@ function initServingsScaler() {
     });
   });
 
+  copyListBtn?.addEventListener('click', async () => {
+    const checkedCount =
+      Array.from(items).filter((li) => li.classList.contains('is-done')).length +
+      Array.from(choiceGroups).filter((g) => g.classList.contains('is-done')).length;
+    const totalCount = items.length + choiceGroups.length;
+    const onlyUnchecked = checkedCount > 0 && checkedCount < totalCount;
+    const text = serializeIngredients(onlyUnchecked);
+    if (!text) return;
+    if (await copyText(text)) {
+      flashButtonLabel(copyListBtn!, 'Copied', copyListBtn!.dataset.idleLabel || 'Copy list');
+    }
+  });
+
   resetBtn?.addEventListener('click', () => {
     items.forEach((li) => {
       li.classList.remove('is-done');
@@ -482,6 +523,70 @@ function extractBlockquoteLines(bq: Element): string[] {
   return parts.length ? parts : [extractCleanText(bq)].filter(Boolean);
 }
 
+function serializeIngredients(onlyUnchecked: boolean): string {
+  const main = document.getElementById('main-content');
+  const ingredientsHeading = main?.querySelector('h2');
+  if (!main || !ingredientsHeading) return '';
+
+  const title = document.querySelector('header h1')?.textContent?.trim() || '';
+  const servings = (document.getElementById('servings-input') as HTMLInputElement | null)?.value?.trim();
+  const itemLines: string[] = [];
+  let pendingSubheading: string | null = null;
+
+  let cursor = ingredientsHeading.nextElementSibling;
+  while (cursor && cursor.tagName !== 'H2') {
+    const tag = cursor.tagName;
+    if (tag === 'H3') {
+      pendingSubheading = extractCleanText(cursor);
+    } else if (tag === 'UL') {
+      cursor.querySelectorAll(':scope > li').forEach((li) => {
+        if (onlyUnchecked && li.classList.contains('is-done')) return;
+        const text = extractCleanText(li);
+        if (!text) return;
+        if (pendingSubheading) {
+          itemLines.push('', `${pendingSubheading}:`);
+          pendingSubheading = null;
+        }
+        itemLines.push(`- ${text}`);
+      });
+    } else if (tag === 'RECIPE-CHOICE') {
+      if (!(onlyUnchecked && cursor.classList.contains('is-done'))) {
+        const label = cursor.getAttribute('label')?.trim() || '';
+        const selected = Array.from(cursor.querySelectorAll('recipe-option.is-selected'))
+          .map((opt) => extractCleanText(opt))
+          .filter(Boolean);
+        const opts =
+          selected.length > 0
+            ? selected
+            : Array.from(cursor.querySelectorAll('recipe-option'))
+                .map((opt) => extractCleanText(opt))
+                .filter(Boolean);
+        if (opts.length > 0) {
+          if (pendingSubheading) {
+            itemLines.push('', `${pendingSubheading}:`);
+            pendingSubheading = null;
+          }
+          const sep = selected.length > 0 ? ', ' : ' / ';
+          itemLines.push(label ? `- ${label}: ${opts.join(sep)}` : `- ${opts.join(sep)}`);
+        }
+      }
+    }
+    cursor = cursor.nextElementSibling;
+  }
+
+  if (itemLines.length === 0) return '';
+
+  const headerParts: string[] = [];
+  if (title) headerParts.push(title);
+  if (servings) {
+    const unit = servings === '1' ? 'serving' : 'servings';
+    headerParts.push(`(${servings} ${unit})`);
+  }
+
+  const lines = headerParts.length ? [headerParts.join(' '), ...itemLines] : itemLines;
+  return lines.join('\n').trim();
+}
+
 function serializeRecipe(): string {
   const title = document.querySelector('header h1')?.textContent?.trim() || '';
   const time = document.querySelector('.time-pill')?.textContent?.trim() || '';
@@ -580,11 +685,13 @@ async function copyText(text: string): Promise<boolean> {
 const buttonTimers = new WeakMap<HTMLButtonElement, number>();
 
 function flashButtonLabel(btn: HTMLButtonElement, activeLabel: string, idleLabel: string) {
+  btn.dataset.flashing = 'true';
   btn.textContent = activeLabel;
   btn.setAttribute('aria-pressed', 'true');
   window.clearTimeout(buttonTimers.get(btn));
   const id = window.setTimeout(() => {
-    btn.textContent = idleLabel;
+    delete btn.dataset.flashing;
+    btn.textContent = btn.dataset.idleLabel || idleLabel;
     btn.setAttribute('aria-pressed', 'false');
   }, 1800);
   buttonTimers.set(btn, id);

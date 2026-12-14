@@ -275,10 +275,16 @@
     font-size: 0.9375rem;
     line-height: 1.2;
     color: var(--text-secondary);
+    text-decoration: none;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
+    transition: color 0.15s ease;
+  }
+
+  a.timer-label:hover {
+    color: var(--accent);
   }
 
   .timer-row.is-done .timer-label {
@@ -567,6 +573,7 @@
     id: string;
     label: string;
     cue?: string;
+    sourceUrl?: string;
     initialSeconds: number;
     remainingSeconds: number;
     endTime: number | null;
@@ -845,9 +852,24 @@
         });
       });
 
-      const lbl = document.createElement('span');
+      const lbl = document.createElement(t.sourceUrl ? 'a' : 'span');
       lbl.className = 'timer-label';
       lbl.textContent = t.label;
+      if (t.sourceUrl && lbl instanceof HTMLAnchorElement) {
+        lbl.href = t.sourceUrl;
+        lbl.title = 'Jump to recipe';
+        lbl.addEventListener('click', (e) => {
+          const currentPath = window.location.pathname.replace(/\/$/, '');
+          const targetPath = t.sourceUrl!.replace(/\/$/, '');
+          if (currentPath === targetPath) {
+            e.preventDefault();
+            const match = Array.from(document.querySelectorAll<HTMLElement>('[data-timer]')).find(
+              (el) => (el.dataset.label || 'Timer') === t.label
+            );
+            match?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      }
 
       const subEl = document.createElement('span');
       subEl.className = 'timer-sub';
@@ -981,6 +1003,7 @@
         id: Math.random().toString(36).slice(2, 8),
         label,
         cue,
+        sourceUrl: window.location.pathname,
         initialSeconds: seconds,
         remainingSeconds: seconds,
         endTime: alignedEndTime(seconds),
