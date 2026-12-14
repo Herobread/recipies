@@ -1,7 +1,8 @@
 ---
 layout: ../../layouts/RecipeLayout.astro
-title: Savory Curd Cheese & Poppy Seed Varenyky
+title: Savory Tvorog & Poppy Seed Varenyky
 category: Mains
+description: Favorite filling, better than mince even - traditional Ukrainian dish
 time: 45m prep, 30m rest, 5m cook
 servings: 9
 ---

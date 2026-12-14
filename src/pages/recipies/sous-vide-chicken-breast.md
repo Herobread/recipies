@@ -2,6 +2,7 @@
 layout: ../../layouts/RecipeLayout.astro
 title: Sous Vide Chicken Breast
 category: Mains
+description: Prep ahead for sears, salads, etc.
 time: 10m prep, 1-2h sous vide
 servings: 2
 ---

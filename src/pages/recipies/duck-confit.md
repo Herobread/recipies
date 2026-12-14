@@ -2,6 +2,7 @@
 layout: ../../layouts/RecipeLayout.astro
 title: Sous Vide Duck Confit
 category: Mains
+description: Great prep-ahead bulk dish
 time: 15m prep, 8-12h cure, 10h sous vide
 servings: 2
 ---

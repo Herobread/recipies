@@ -102,14 +102,14 @@ const menuSections = orderedCategories.map((name) => ({
                         id={`recipe-item-${index}`}
                         class="recipe-item"
                         data-index={index}
-                        data-search={`${section.name.toLowerCase()} ${extractSearchText(recipe)}`}
+                        data-search={`${section.name.toLowerCase()} ${(recipe.frontmatter.description ?? '').toLowerCase()} ${extractSearchText(recipe)}`}
                       >
                         <span class="recipe-title" transition:name={titleTransitionName(recipe.frontmatter.title)}>
                           {recipe.frontmatter.title}
                         </span>
-                        {recipe.frontmatter.time && (
-                          <span class="recipe-details">
-                            <span class="recipe-time">{recipe.frontmatter.time}</span>
+                        {(recipe.frontmatter.description || recipe.frontmatter.time) && (
+                          <span class="recipe-desc">
+                            {recipe.frontmatter.description || recipe.frontmatter.time}
                           </span>
                         )}
                       </a>

@@ -2,6 +2,7 @@
 layout: ../../layouts/RecipeLayout.astro
 title: Savory Tvorog & Yogurt Bowl
 category: Breakfast
+description: Classic Eastern European breakfast
 time: 5m prep
 servings: 1
 ---

@@ -20,6 +20,7 @@ This layout relies on specific HTML/CSS behavior for interactive scaling, strike
 layout: ../../layouts/RecipeLayout.astro
 title: Tiramisu
 category: Desserts
+description: Coffee-dipped savoiardi, zabaglione mascarpone, grated dark chocolate
 time: 45m prep, 6-48h chill
 servings: 16
 ---
@@ -28,8 +29,9 @@ servings: 16
 * `layout`: Relative path to `RecipeLayout.astro`.
 * `title`: Name of the recipe (rendered in serif display).
 * `category`: Menu section on the homepage (`Breakfast`, `Mains`, `Sides`, or `Desserts`).
+* `description`: Short restaurant-menu subtitle shown under the title on the homepage (5–9 words, comma-separated key ingredients/technique).
 * `time`: Short compact durations using `m`/`h` and standard hyphens (`-`), e.g. `15m prep, 20m cook` or `2-10m cook, 5-8m rest` (no `min`, no em-dash `—`).
-* `servings`: Base integer number. **Must match** the base quantities in the ingredient list. Keep frontmatter keys in order: `layout`, `title`, `category`, `time`, `servings`.
+* `servings`: Base integer number. **Must match** the base quantities in the ingredient list. Keep frontmatter keys in order: `layout`, `title`, `category`, `description`, `time`, `servings`.
 
 ### Sections:
 * Use `## Ingredients` followed by `## Method`.

@@ -2,6 +2,7 @@
 layout: ../../layouts/RecipeLayout.astro
 title: Light Butter Chicken
 category: Mains
+description: Technique for an incredible crust on sous vide chicken breast
 time: 10m prep, 20m cook
 servings: 2
 ---

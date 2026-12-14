@@ -2,6 +2,7 @@
 layout: ../../layouts/RecipeLayout.astro
 title: Brown Butter Cookies
 category: Desserts
+description: Extremely sweet, chewy and crispy
 time: 25m prep, 12-24h chill, 11-13m bake
 servings: 16
 ---

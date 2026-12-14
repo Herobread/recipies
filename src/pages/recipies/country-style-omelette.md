@@ -2,6 +2,7 @@
 layout: ../../layouts/RecipeLayout.astro
 title: Country-Style Omelette
 category: Breakfast
+description: Best omelette - easy technique, any filling, clears the fridge
 time: 5m prep, 5m cook
 servings: 1
 ---

@@ -2,6 +2,7 @@
 layout: ../../layouts/RecipeLayout.astro
 title: Tiramisu
 category: Desserts
+description: Everyone's favorite dessert, traditional way with raw egg
 time: 45m prep, 6-48h chill
 servings: 16
 ---

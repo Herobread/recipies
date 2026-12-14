@@ -2,6 +2,7 @@
 layout: ../../layouts/RecipeLayout.astro
 title: Crispy Duck Breast with Hoisin Glaze
 category: Mains
+description: Simple duck breast, great for nigiri
 time: 20m prep, 6h dry brine, 15m cook
 servings: 2
 ---

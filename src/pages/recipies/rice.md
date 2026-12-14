@@ -2,6 +2,7 @@
 layout: ../../layouts/RecipeLayout.astro
 title: Rice
 category: Sides
+description: Easiest way to cook rice without scales or technique, best result
 time: 5m prep, 15m cook
 servings: 2
 ---

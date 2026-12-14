@@ -2,6 +2,7 @@
 layout: ../../layouts/RecipeLayout.astro
 title: Tomato Mince Pasta
 category: Mains
+description: Creamy, rich tomato mince pasta
 time: 10m prep, 25m cook
 servings: 2
 ---
